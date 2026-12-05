@@ -1,0 +1,79 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Manage Customers | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Registered Customers</h1>
+    <p class="admin-page-subtitle">Directory of registered shoppers, order history, and lifetime value.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">All Customer Accounts ({{ customers.count }})</h2>
+  </div>
+  <div class="admin-table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Email Address</th>
+          <th>Role / Status</th>
+          <th>Total Orders</th>
+          <th>Lifetime Spend</th>
+          <th>Joined On</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cust in customer_data %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div class="admin-avatar" style="width: 36px; height: 36px; font-size: 0.8125rem; background: #64748b;">
+                  {{ cust.initial }}
+                </div>
+                <div>
+                  <div style="font-weight: 600; color: var(--admin-text-main);">{{ cust.name }}</div>
+                  <div style="font-size: 0.75rem; color: var(--admin-text-muted);">ID #{{ cust.user.id }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <code style="font-size: 0.8125rem; color: var(--admin-text-main);">{{ cust.user.email }}</code>
+            </td>
+            <td>
+              {% if cust.is_admin %}
+                <span class="admin-badge info">Store Admin</span>
+              {% else %}
+                <span class="admin-badge success">Verified Customer</span>
+              {% endif %}
+            </td>
+            <td>
+              <strong style="color: var(--admin-text-main);">{{ cust.order_count }} orders</strong>
+            </td>
+            <td>
+              <strong style="color: var(--admin-primary); font-size: 0.9375rem;">
+                {{ cust.total_spend|inr }}
+              </strong>
+            </td>
+            <td style="color: var(--admin-text-muted); font-size: 0.8125rem;">
+              {{ cust.user.date_joined|date:"d M Y" }}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+              No customer records available.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

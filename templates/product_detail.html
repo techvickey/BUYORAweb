@@ -1,0 +1,1367 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | BUYORA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Breadcrumbs -->
+  <nav class="breadcrumb-nav" aria-label="Breadcrumb" style="font-size: 0.8125rem; color: #64748b; margin-top: 1.5rem;">
+    <a href="{% url 'home' %}" style="color: #64748b; text-decoration: none;">Home</a> &rsaquo;
+    <a href="{% url 'product_list' %}" style="color: #64748b; text-decoration: none;">Categories</a> &rsaquo;
+    <a href="{% url 'category_detail' product.category.slug %}" style="color: #64748b; text-decoration: none;">{{ product.category.name }}</a> &rsaquo;
+    <span style="color: #0f172a; font-weight: 600;">{{ product.name }}</span>
+  </nav>
+
+  <!-- Product Hero Layout -->
+  <div class="product-detail-layout" id="pdp-layout">
+
+    <!-- Left Column: Gallery & Images -->
+    <div class="product-gallery">
+      <!-- Main Image Frame with Zoom & Floating Action Buttons -->
+      <div class="main-image-frame" id="main-image-container">
+        <!-- Floating Actions: Wishlist & Share -->
+        <div class="gallery-floating-actions">
+          <!-- Wishlist Toggle -->
+          <button 
+            type="button" 
+            class="gallery-icon-btn {% if is_wishlisted %}active{% endif %}" 
+            data-action="toggle-wishlist"
+            data-product-id="{{ product.id }}"
+            data-url="{% url 'toggle_wishlist' product.id %}"
+            title="{% if is_wishlisted %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}"
+            id="gallery-wishlist-btn"
+            aria-label="Toggle Wishlist"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if is_wishlisted %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+
+          <!-- Share Button -->
+          <button 
+            type="button" 
+            class="gallery-icon-btn" 
+            id="gallery-share-btn"
+            title="Share Product"
+            aria-label="Share Product"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Main Product Image -->
+        <img 
+          src="{{ initial_main_image|default:product.get_image_url }}" 
+          alt="{{ product.name }}" 
+          id="main-product-img"
+          onerror="this.src='{% static 'images/placeholder.svg' %}'"
+        >
+
+        <!-- AI Real-Time Recolor Canvas (Hardware Accelerated) -->
+        <canvas id="ai-recolor-canvas" class="ai-recolor-canvas" style="display: none;"></canvas>
+
+        <!-- Floating AI Color Transformation Indicator -->
+        <div class="ai-transform-indicator" id="ai-transform-indicator" aria-live="polite">
+          <div class="ai-transform-content">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+            <span id="ai-indicator-text">Color: {% if color_variants %}{{ color_variants.0.name }}{% else %}{{ product.name }}{% endif %}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gallery Thumbnails Strip (Shows when multiple images exist for current product/colour) -->
+      <div class="gallery-thumbs" id="gallery-thumbs-list" role="tablist" aria-label="Product image thumbnails" {% if display_images|length <= 1 %}style="display: none;"{% endif %}>
+        {% for dimg in display_images %}
+          <div 
+            class="gallery-thumb {% if forloop.first %}active{% endif %}" 
+            data-full-img="{{ dimg.url }}" 
+            role="tab" 
+            tabindex="0" 
+            aria-label="Image {{ forloop.counter }}"
+            title="{{ dimg.caption }}"
+          >
+            <img src="{{ dimg.url }}" alt="{{ dimg.caption }}" onerror="this.src='{% static 'images/placeholder.svg' %}'">
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Column: Product Information & Purchase Controls -->
+    <div class="product-details-content">
+      
+      <!-- Brand & Category -->
+      <div class="detail-category-brand">
+        <span>Brand: <strong>{{ product.brand }}</strong></span>
+        <span>&bull;</span>
+        <span>Category: <strong>{{ product.category.name }}</strong></span>
+        {% if product.material %}
+          <span>&bull;</span>
+          <span>Material: <strong>{{ product.material }}</strong></span>
+        {% endif %}
+      </div>
+
+      <!-- Company Seller Badge -->
+      <div style="display: inline-flex; align-items: center; gap: 0.65rem; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 0.45rem 0.85rem; border-radius: 8px; margin: 0.65rem 0 1rem 0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <div style="font-size: 0.8125rem; color: #065F46;">
+          Sold by: <strong style="color: #047857; font-size: 0.875rem;">{{ product.company.name|default:"BUYORA Official Store" }}</strong>
+          {% if product.company and product.company.seller_id %}
+            <span style="color: #059669; font-size: 0.75rem;">(ID: {{ product.company.seller_id }})</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Title -->
+      <h1 class="detail-title" id="product-title">{{ product.name }}</h1>
+
+      <!-- Rating Overview -->
+      <div class="detail-rating-row">
+        <div class="rating-badge">
+          <span>{{ product.average_rating }}</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <a href="#reviews" class="rating-link">
+          {{ product.review_count }} verified rating{{ product.review_count|pluralize }} &amp; {{ reviews.count }} review{{ reviews.count|pluralize }}
+        </a>
+      </div>
+
+      <!-- Price Box -->
+      <div class="detail-price-box">
+        <span class="detail-current-price" id="pdp-display-price">{{ initial_price_formatted|default:product.effective_price|default_if_none:"" }}</span>
+        {% if product.discount_price %}
+          <span class="detail-original-price">{{ product.price|inr }}</span>
+          <span class="detail-discount-pill">{{ product.discount_percent }}% OFF</span>
+        {% endif %}
+      </div>
+      <div class="tax-notice">Inclusive of all applicable taxes &bull; Free express delivery eligible</div>
+
+      <!-- Stock Status -->
+      <div class="stock-status-container" id="pdp-stock-status-container">
+        {% if initial_stock_quantity > 5 %}
+          <div class="stock-status-pill stock-in">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>In Stock ({{ initial_stock_quantity }} units available)</span>
+          </div>
+        {% elif initial_stock_quantity > 0 %}
+          <div class="stock-status-pill stock-low">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Only {{ initial_stock_quantity }} items left in warehouse — order soon</span>
+          </div>
+        {% else %}
+          <div class="stock-status-pill stock-out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Currently Out of Stock</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Purchasing Actions Form -->
+      {% if any_stock_available %}
+        <form action="{% url 'add_to_cart' product.id %}" method="POST" class="ajax-add-to-cart" id="pdp-main-form">
+          {% csrf_token %}
+          
+          <!-- Variant: Size Selector -->
+          {% if sizes %}
+            <div class="variant-select-group" id="size-variant-group">
+              <div class="variant-label-row">
+                <span class="variant-title">Size:</span>
+                <span class="variant-selected-value" id="selected-size-label">{{ sizes.0 }}</span>
+              </div>
+              <div class="variant-chips-container" role="radiogroup" aria-label="Select product size">
+                {% for s in sizes %}
+                  <label style="cursor: pointer; margin: 0;">
+                    <input 
+                      type="radio" 
+                      name="selected_size" 
+                      value="{{ s }}" 
+                      class="variant-radio" 
+                      {% if forloop.first %}checked{% endif %} 
+                      style="position: absolute; opacity: 0; pointer-events: none;"
+                    >
+                    <span class="variant-option-chip">{{ s }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- Variant: Color Selector (Only Product's Own Entered Colors) -->
+          {% if color_variants %}
+            <div class="variant-select-group" id="color-variant-group">
+              <div class="variant-label-row">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span class="variant-title">Color:</span>
+                  <span class="variant-selected-value" id="selected-color-label">{{ color_variants.0.name }}</span>
+                </div>
+              </div>
+
+              <!-- Entered Product Color Swatches -->
+              <div class="color-swatches-grid" role="radiogroup" aria-label="Select product color">
+                {% for c in color_variants %}
+                  <label 
+                    class="color-swatch-item {% if forloop.first %}selected{% endif %}" 
+                    data-color-name="{{ c.name }}" 
+                    data-color-hex="{{ c.hex }}" 
+                    data-color-img="{{ c.image_url }}" 
+                    data-is-default="{% if forloop.first %}true{% else %}false{% endif %}"
+                    title="Switch to {{ c.name }}"
+                    tabindex="0"
+                  >
+                    <input 
+                      type="radio" 
+                      name="selected_color" 
+                      value="{{ c.name }}" 
+                      class="variant-radio color-variant-radio" 
+                      {% if forloop.first %}checked{% endif %} 
+                      data-color-img="{{ c.image_url }}"
+                      data-color-hex="{{ c.hex }}"
+                      data-is-default="{% if forloop.first %}true{% else %}false{% endif %}"
+                      style="position: absolute; opacity: 0; pointer-events: none;"
+                    >
+                    <span class="color-swatch-pill">
+                      <span class="color-swatch-circle" style="background-color: {{ c.hex }};">
+                        <svg class="swatch-check-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      </span>
+                      <span class="color-swatch-name">{{ c.name }}</span>
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% elif colors %}
+            <div class="variant-select-group" id="color-variant-group">
+              <div class="variant-label-row">
+                <span class="variant-title">Color:</span>
+                <span class="variant-selected-value" id="selected-color-label">{{ colors.0 }}</span>
+              </div>
+              <div class="variant-chips-container" role="radiogroup" aria-label="Select product color">
+                {% for c in colors %}
+                  <label style="cursor: pointer; margin: 0;">
+                    <input 
+                      type="radio" 
+                      name="selected_color" 
+                      value="{{ c }}" 
+                      class="variant-radio" 
+                      {% if forloop.first %}checked{% endif %} 
+                      style="position: absolute; opacity: 0; pointer-events: none;"
+                    >
+                    <span class="variant-option-chip">
+                      <span class="color-dot" style="background-color: {{ c|lower }};"></span>
+                      <span>{{ c }}</span>
+                    </span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <!-- Quantity Stepper Controls -->
+          <div class="qty-stepper-wrap">
+            <span class="qty-stepper-label">Quantity:</span>
+            <div class="quantity-stepper" role="group" aria-label="Quantity stepper">
+              <button 
+                type="button" 
+                class="stepper-btn" 
+                id="qty-minus-btn" 
+                aria-label="Decrease quantity" 
+                disabled
+              >&minus;</button>
+              <input 
+                type="number" 
+                name="quantity" 
+                id="pdp-qty-input" 
+                value="1" 
+                min="1" 
+                max="{{ initial_stock_quantity|default:product.stock_quantity }}" 
+                class="stepper-input" 
+                readonly
+                aria-label="Selected quantity"
+              >
+              <button 
+                type="button" 
+                class="stepper-btn" 
+                id="qty-plus-btn" 
+                aria-label="Increase quantity"
+                {% if initial_stock_quantity <= 1 %}disabled{% endif %}
+              >&plus;</button>
+            </div>
+            <span id="pdp-max-stock-hint" style="font-size: 0.8125rem; color: #64748b;">(Max {{ initial_stock_quantity }} per order)</span>
+          </div>
+
+          <!-- Purchase Action Buttons (Desktop) -->
+          <div class="detail-btn-row">
+            <!-- Add to Cart Button -->
+            <button type="submit" class="btn-add-cart" id="pdp-add-cart-btn" {% if initial_stock_quantity <= 0 %}disabled{% endif %}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+              <span>Add to Cart</span>
+            </button>
+
+            <!-- Buy Now Button -->
+            <button type="submit" name="buy_now" value="1" class="btn-buy-now buy-now-btn" id="pdp-buy-now-btn" {% if initial_stock_quantity <= 0 %}disabled{% endif %}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Buy Now</span>
+            </button>
+          </div>
+        </form>
+      {% else %}
+        <div style="padding: 1.25rem; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-align: center; color: #64748b; font-weight: 600; margin-bottom: 2rem;">
+          This product is currently out of stock. Please check back later or save it to your wishlist.
+        </div>
+      {% endif %}
+
+      <!-- Delivery & Services Section -->
+      <div class="delivery-section-box">
+        <div class="delivery-header">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>Delivery &amp; Service Options</span>
+        </div>
+
+        <form id="delivery-check-form" class="delivery-pincode-form" onsubmit="event.preventDefault(); window.checkPincodeDelivery();">
+          <input 
+            type="text" 
+            id="delivery-pincode-input" 
+            placeholder="Enter 6-digit PIN code" 
+            value="{{ user_pincode }}" 
+            maxlength="6" 
+            pattern="[0-9]{6}" 
+            class="pincode-input" 
+            aria-label="Postal PIN code"
+          >
+          <button type="submit" id="delivery-check-btn" class="pincode-check-btn">
+            <span>Check</span>
+          </button>
+        </form>
+
+        <div id="delivery-feedback" class="delivery-feedback" role="status" aria-live="polite"></div>
+
+        <div class="delivery-features-list">
+          <div class="delivery-feature-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Free Insured Shipping</span>
+          </div>
+          <div class="delivery-feature-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Cash on Delivery</span>
+          </div>
+          <div class="delivery-feature-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>30-Day Returns</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.125rem; font-weight: 700; color: #0f172a; margin-bottom: 0.75rem;">Product Description</h3>
+        <div style="font-size: 0.9375rem; color: #475569; line-height: 1.7;">
+          {{ product.description|linebreaks }}
+        </div>
+      </div>
+
+      <!-- Specifications Table -->
+      <div class="product-specs-box">
+        <table class="specs-table">
+          <tbody>
+            {% if not has_brand_spec %}
+              <tr>
+                <th>Brand</th>
+                <td>{{ product.brand }}</td>
+              </tr>
+            {% endif %}
+            {% if not has_category_spec %}
+              <tr>
+                <th>Category</th>
+                <td>{{ product.category.name }}</td>
+              </tr>
+            {% endif %}
+            {% if product.material and not has_material_spec %}
+              <tr>
+                <th>Material / Finish</th>
+                <td>{{ product.material }}</td>
+              </tr>
+            {% endif %}
+            {% for spec in product_specs %}
+              <tr>
+                <th>{{ spec.key }}</th>
+                <td>{{ spec.value }}</td>
+              </tr>
+            {% endfor %}
+            {% if not has_sku_spec %}
+              <tr>
+                <th>SKU Identifier</th>
+                <td id="pdp-sku-value">{{ initial_sku }}</td>
+              </tr>
+            {% endif %}
+            {% if not has_authenticity_spec %}
+              <tr>
+                <th>Authenticity</th>
+                <td>100% Genuine Certified by BUYORA Quality Assurance</td>
+              </tr>
+            {% endif %}
+            {% if not has_warranty_spec %}
+              <tr>
+                <th>Warranty</th>
+                <td>1-Year Manufacturer Warranty Included</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Ratings & Customer Reviews Section -->
+  <section class="reviews-section" id="reviews" aria-label="Customer Reviews" style="margin-bottom: 3.5rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: 1.5rem;">Customer Ratings &amp; Reviews</h2>
+
+    <div class="rating-overview-grid">
+      <!-- Big Score -->
+      <div class="rating-big-score">
+        <div class="score-num" style="font-size: 3.25rem; font-weight: 900; color: #0f172a; line-height: 1;">{{ product.average_rating }}</div>
+        <div class="rating-stars" style="font-size: 1.25rem; color: #f59e0b; margin: 0.5rem 0;">
+          {% for i in "12345" %}
+            {% if forloop.counter <= product.average_rating %}
+              &#9733;
+            {% else %}
+              &#9734;
+            {% endif %}
+          {% endfor %}
+        </div>
+        <div style="font-size: 0.875rem; color: #64748b;">
+          Based on {{ product.review_count }} verified review{{ product.review_count|pluralize }}
+        </div>
+      </div>
+
+      <!-- Rating Breakdown Progress Bars -->
+      <div class="rating-bars" style="display: flex; flex-direction: column; justify-content: center; gap: 0.6rem;">
+        {% for row in rating_breakdown %}
+          <div class="bar-row" style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.875rem;">
+            <span style="width: 55px; font-weight: 600; color: #334155;">{{ row.stars }} Star{{ row.stars|pluralize }}</span>
+            <div class="bar-track" style="flex: 1; height: 8px; background: #f1f5f9; border-radius: 9999px; overflow: hidden;">
+              <div class="bar-fill" style="width: {{ row.percent }}%; height: 100%; background: #7c3aed; border-radius: 9999px;"></div>
+            </div>
+            <span style="width: 45px; text-align: right; color: #64748b; font-weight: 500;">{{ row.review_num }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Review Form for Authenticated Users -->
+    <div style="margin-bottom: 2.5rem; padding: 1.75rem; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+      {% if user.is_authenticated %}
+        <h3 style="font-size: 1.125rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem;">
+          {% if user_review %}Edit Your Review{% else %}Write a Review for this Product{% endif %}
+        </h3>
+        <form action="{% url 'add_review' product.id %}" method="POST">
+          {% csrf_token %}
+          <div class="form-group" style="max-width: 220px; margin-bottom: 1rem;">
+            <label class="form-label" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">Rating (1 to 5 Stars)</label>
+            {{ review_form.rating }}
+          </div>
+          <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label class="form-label" style="display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">Your Feedback</label>
+            {{ review_form.comment }}
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">
+            {% if user_review %}Update Review{% else %}Submit Review{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <div style="text-align: center; padding: 0.5rem 0;">
+          <p style="font-weight: 700; color: #0f172a; margin-bottom: 0.35rem;">Have you experienced this product?</p>
+          <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 1rem;">Sign in with your Email OTP to share your verified review.</p>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Sign In with OTP to Review</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Verified Customer Reviews List -->
+    <div>
+      <h3 style="font-size: 1.125rem; font-weight: 700; color: #0f172a; margin-bottom: 1.25rem;">Verified Customer Feedback</h3>
+      {% if reviews %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          {% for rev in reviews %}
+            <div class="review-card" id="review-{{ rev.id }}" style="background: #ffffff; border: 1px solid #f1f0f7; border-radius: 10px; padding: 1.25rem;">
+              <div class="review-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.75rem; margin-bottom: 0.5rem;">
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                  <span class="reviewer-name" style="font-weight: 700; color: #0f172a; font-size: 0.9375rem;">{{ rev.user.first_name|default:rev.user.email }}</span>
+                  <span style="font-size: 0.75rem; background-color: #ecfdf5; color: #065f46; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">Verified Buyer</span>
+                </div>
+                <span class="review-date" style="font-size: 0.8125rem; color: #94a3b8;">{{ rev.created_at|date:"M d, Y" }}</span>
+              </div>
+              <div class="rating-stars" style="font-size: 0.9375rem; color: #f59e0b; margin-bottom: 0.5rem;">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= rev.rating %}
+                    &#9733;
+                  {% else %}
+                    &#9734;
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="review-text" style="font-size: 0.875rem; color: #475569; line-height: 1.6;">
+                {{ rev.comment }}
+              </div>
+              {% if rev.user == user %}
+                <div style="margin-top: 0.75rem; text-align: right;">
+                  <form action="{% url 'delete_review' rev.id %}" method="POST" style="display:inline;" onsubmit="return confirm('Delete your review?');">
+                    {% csrf_token %}
+                    <button type="submit" style="color: #ef4444; background: none; border: none; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">Delete My Review</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: #64748b; font-size: 0.9375rem; background: #ffffff; padding: 1.5rem; border-radius: 10px; border: 1px solid #f1f0f7; text-align: center;">No reviews yet. Be the first to share your thoughts!</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Related Products Carousel/Grid -->
+  {% if related_products %}
+    <section style="margin-bottom: 4rem;">
+      <div class="section-header" style="margin-bottom: 1.5rem;">
+        <h2 class="section-title" style="font-size: 1.5rem; font-weight: 800; color: #0f172a;">You May Also Like</h2>
+      </div>
+      <div class="related-products-grid">
+        {% for rel in related_products %}
+          <div class="product-card" style="background: #ffffff; border: 1px solid #f1f0f7; border-radius: 12px; padding: 1rem; transition: transform 0.2s ease, box-shadow 0.2s ease;">
+            <div class="product-image-wrap" style="aspect-ratio: 1/1; background: #faf8fe; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">
+              <a href="{% url 'product_detail' rel.slug %}" style="display: block; width: 100%; height: 100%; text-align: center;">
+                <img src="{{ rel.get_image_url }}" alt="{{ rel.name }}" class="product-image" loading="lazy" onerror="this.src='{% static 'images/placeholder.svg' %}'" style="width: 85%; height: 85%; object-fit: contain; padding: 0.5rem;">
+              </a>
+            </div>
+            <div class="product-info">
+              <div class="product-category" style="font-size: 0.75rem; font-weight: 700; color: #7c3aed; text-transform: uppercase; margin-bottom: 0.25rem;">{{ rel.category.name }}</div>
+              <a href="{% url 'product_detail' rel.slug %}" class="product-name" style="font-size: 0.9375rem; font-weight: 700; color: #0f172a; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0.5rem;">{{ rel.name }}</a>
+              <div class="product-price-row" style="display: flex; align-items: baseline; gap: 0.5rem;">
+                <span class="current-price" style="font-weight: 800; color: #0f172a; font-size: 1.125rem;">{{ rel.effective_price|inr }}</span>
+                {% if rel.discount_price %}
+                  <span style="font-size: 0.8125rem; color: #94a3b8; text-decoration: line-through;">{{ rel.price|inr }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+
+<!-- Mobile Sticky Bottom Action Bar -->
+{% if any_stock_available %}
+  <aside class="mobile-sticky-pdp-bar" id="mobile-sticky-bar" aria-label="Quick Actions">
+    <div class="mobile-sticky-price">
+      <span class="mobile-sticky-amount" id="mobile-sticky-price-amount">{{ initial_price_formatted }}</span>
+      <span class="mobile-sticky-label">Incl. all taxes</span>
+    </div>
+    <div class="mobile-sticky-btns">
+      <button type="button" class="mobile-sticky-btn btn-add-cart" id="mobile-add-cart-btn" {% if initial_stock_quantity <= 0 %}disabled{% endif %}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span>Add</span>
+      </button>
+      <button type="button" class="mobile-sticky-btn btn-buy-now" id="mobile-buy-now-btn" {% if initial_stock_quantity <= 0 %}disabled{% endif %}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span>Buy Now</span>
+      </button>
+    </div>
+  </aside>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script id="color-variants-data" type="application/json">{{ color_variants_json|safe }}</script>
+<script>
+(function() {
+  'use strict';
+
+  // 1. Image Gallery Thumbnail Switching (supports dynamic per-colour image galleries)
+  const mainImg = document.getElementById('main-product-img');
+  const mainImgContainer = document.getElementById('main-image-container');
+  const thumbsList = document.getElementById('gallery-thumbs-list');
+  const placeholderImgUrl = "{% static 'images/placeholder.svg' %}";
+
+  function bindThumbnailEvents(onThumbActivated) {
+    if (!thumbsList) return;
+    const allThumbs = thumbsList.querySelectorAll('.gallery-thumb');
+    allThumbs.forEach(thumb => {
+      function activateThumb() {
+        const fullUrl = thumb.getAttribute('data-full-img');
+        if (fullUrl && mainImg) {
+          mainImg.style.opacity = '0.4';
+          setTimeout(() => {
+            mainImg.src = fullUrl;
+            mainImg.style.opacity = '1';
+          }, 120);
+        }
+        allThumbs.forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+        if (typeof onThumbActivated === 'function') {
+          onThumbActivated(fullUrl);
+        }
+      }
+
+      thumb.addEventListener('click', activateThumb);
+      thumb.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateThumb();
+        }
+      });
+    });
+  }
+
+  // Stable Main Image (No disruptive zoom on hover)
+  if (mainImg) {
+    mainImg.style.transform = 'none';
+    mainImg.style.transformOrigin = 'center center';
+  }
+
+  // 2. Share Functionality
+  const shareBtn = document.getElementById('gallery-share-btn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const shareData = {
+        title: '{{ product.name|escapejs }} | BUYORA',
+        text: 'Check out {{ product.name|escapejs }} on BUYORA',
+        url: window.location.href
+      };
+
+      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+        try {
+          await navigator.share(shareData);
+        } catch (err) {
+          // User cancelled or share failed, silent ignore
+        }
+      } else {
+        // Fallback: Copy to clipboard
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          if (window.NexoraCart && window.NexoraCart.showToast) {
+            window.NexoraCart.showToast('Product link copied to clipboard!', 'success');
+          } else {
+            alert('Product link copied to clipboard!');
+          }
+        } catch (err) {
+          const input = document.createElement('input');
+          input.value = window.location.href;
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          document.body.removeChild(input);
+          if (window.NexoraCart && window.NexoraCart.showToast) {
+            window.NexoraCart.showToast('Product link copied to clipboard!', 'success');
+          }
+        }
+      }
+    });
+  }
+
+  // 3. Variant Selection (Size & Color) Dynamic Label Updating & AI Color Switcher
+  const sizeRadios = document.querySelectorAll('input[name="selected_size"]');
+  const sizeLabel = document.getElementById('selected-size-label');
+  sizeRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      if (radio.checked && sizeLabel) {
+        sizeLabel.textContent = radio.value;
+      }
+    });
+  });
+
+  // Dynamic Color Swatches & Product Body Recoloring (Only for Entered Product Colors)
+  const colorItems = document.querySelectorAll('.color-swatch-item');
+  const colorRadios = document.querySelectorAll('input[name="selected_color"]');
+  const colorLabel = document.getElementById('selected-color-label');
+  const indicator = document.getElementById('ai-transform-indicator');
+  const indicatorText = document.getElementById('ai-indicator-text');
+  const recolorCanvas = document.getElementById('ai-recolor-canvas');
+  const defaultProductImgUrl = '{{ product.get_image_url|escapejs }}';
+  let currentGalleryImgUrl = defaultProductImgUrl;
+  let activeColorState = {
+    name: colorItems[0] ? colorItems[0].getAttribute('data-color-name') : '',
+    hex: colorItems[0] ? colorItems[0].getAttribute('data-color-hex') : '',
+    isDefault: true,
+    hasDistinctImg: false
+  };
+  let indicatorTimer = null;
+
+  function showIndicator(text) {
+    if (!indicator || !indicatorText) return;
+    indicatorText.textContent = text;
+    indicator.classList.add('show');
+    clearTimeout(indicatorTimer);
+    indicatorTimer = setTimeout(() => {
+      indicator.classList.remove('show');
+    }, 2200);
+  }
+
+  function hexToRgb(hexStr) {
+    let h = (hexStr || '#808080').replace('#', '').trim();
+    if (h.length === 3) {
+      h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    }
+    const num = parseInt(h, 16);
+    if (isNaN(num)) return { r: 128, g: 128, b: 128 };
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+
+  function clearBodyRecolor() {
+    if (recolorCanvas) {
+      recolorCanvas.style.display = 'none';
+    }
+    if (mainImg) {
+      mainImg.style.visibility = 'visible';
+      mainImg.style.filter = 'none';
+    }
+  }
+
+  function recolorProductBody(imgSrc, targetHex, colorName) {
+    if (!recolorCanvas || !mainImg || !imgSrc) return;
+
+    const srcImg = new Image();
+    srcImg.crossOrigin = 'anonymous';
+    srcImg.onload = function() {
+      const natW = srcImg.naturalWidth || 600;
+      const natH = srcImg.naturalHeight || 600;
+      const maxDim = 900;
+      const scale = Math.min(1, maxDim / Math.max(natW, natH));
+      const w = Math.max(1, Math.round(natW * scale));
+      const h = Math.max(1, Math.round(natH * scale));
+
+      recolorCanvas.width = w;
+      recolorCanvas.height = h;
+      const ctx = recolorCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(srcImg, 0, 0, w, h);
+
+      let imgData;
+      try {
+        imgData = ctx.getImageData(0, 0, w, h);
+      } catch (corsErr) {
+        recolorCanvas.style.display = 'none';
+        mainImg.style.visibility = 'visible';
+        const rgb = hexToRgb(targetHex);
+        const tLum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+        if (tLum > 0.4) {
+          mainImg.style.filter = 'brightness(1.38) contrast(0.92) saturate(0.2)';
+        } else {
+          mainImg.style.filter = 'brightness(0.75) contrast(1.1)';
+        }
+        return;
+      }
+
+      const data = imgData.data;
+      const totalPixels = w * h;
+
+      // 1. Detect border-connected studio background via fast BFS from image corners/edges
+      const bgMask = new Uint8Array(totalPixels);
+      const corners = [0, w - 1, (h - 1) * w, h * w - 1];
+      let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
+      corners.forEach(idx => {
+        const p = idx * 4;
+        if (data[p + 3] > 20) {
+          bgR += data[p];
+          bgG += data[p + 1];
+          bgB += data[p + 2];
+          bgCount++;
+        }
+      });
+      if (bgCount > 0) {
+        bgR /= bgCount;
+        bgG /= bgCount;
+        bgB /= bgCount;
+      } else {
+        bgR = 255; bgG = 255; bgB = 255;
+      }
+      const bgIsLight = (0.299 * bgR + 0.587 * bgG + 0.114 * bgB) > 200;
+
+      function isBgCandidate(idx) {
+        const p = idx * 4;
+        const a = data[p + 3];
+        if (a < 25) return true;
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        const dr = r - bgR, dg = g - bgG, db = b - bgB;
+        if (dr * dr + dg * dg + db * db < 1300) return true;
+        if (bgIsLight && r > 236 && g > 236 && b > 236) return true;
+        return false;
+      }
+
+      const queue = new Int32Array(totalPixels);
+      let qHead = 0, qTail = 0;
+      function enqueue(idx) {
+        if (!bgMask[idx] && isBgCandidate(idx)) {
+          bgMask[idx] = 1;
+          queue[qTail++] = idx;
+        }
+      }
+      for (let x = 0; x < w; x++) {
+        enqueue(x);
+        enqueue((h - 1) * w + x);
+      }
+      for (let y = 0; y < h; y++) {
+        enqueue(y * w);
+        enqueue(y * w + (w - 1));
+      }
+      while (qHead < qTail) {
+        const cur = queue[qHead++];
+        const cx = cur % w;
+        const cy = (cur - cx) / w;
+        if (cx > 0) enqueue(cur - 1);
+        if (cx < w - 1) enqueue(cur + 1);
+        if (cy > 0) enqueue(cur - w);
+        if (cy < h - 1) enqueue(cur + w);
+      }
+
+      // 2. Analyze foreground product body pixels (neutral vs colorful)
+      let fgCount = 0;
+      let neutralFgCount = 0;
+      const lumHist = new Int32Array(256);
+      for (let i = 0; i < totalPixels; i++) {
+        if (bgMask[i]) continue;
+        const p = i * 4;
+        if (data[p + 3] < 25) continue;
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+        fgCount++;
+        if (sat < 0.24) {
+          neutralFgCount++;
+          const lByte = Math.min(255, Math.round(0.299 * r + 0.587 * g + 0.114 * b));
+          lumHist[lByte]++;
+        }
+      }
+
+      // If product has a predominantly neutral chassis (like a laptop/phone), protect vivid screen wallpaper
+      const protectVividScreen = fgCount > 0 && (neutralFgCount / fgCount) >= 0.35;
+
+      // Compute 5th and 95th percentile luminance of body pixels for realistic contrast mapping
+      let minL = 0.04, maxL = 0.85;
+      if (neutralFgCount > 50) {
+        let acc = 0;
+        const p05Target = neutralFgCount * 0.05;
+        const p95Target = neutralFgCount * 0.95;
+        let foundMin = false;
+        for (let b = 0; b < 256; b++) {
+          acc += lumHist[b];
+          if (!foundMin && acc >= p05Target) {
+            minL = b / 255;
+            foundMin = true;
+          }
+          if (acc >= p95Target) {
+            maxL = b / 255;
+            break;
+          }
+        }
+        if (maxL - minL < 0.18) {
+          maxL = Math.min(1, minL + 0.35);
+        }
+      }
+
+      // 3. Target color properties
+      const target = hexToRgb(targetHex);
+      const tr = target.r / 255;
+      const tg = target.g / 255;
+      const tb = target.b / 255;
+      const tMax = Math.max(tr, tg, tb);
+      const tMin = Math.min(tr, tg, tb);
+      const tSat = tMax > 0 ? (tMax - tMin) / tMax : 0;
+      const tLum = 0.299 * tr + 0.587 * tg + 0.114 * tb;
+      const isNamedNeutral = /\b(black|gray|grey|silver|white|graphite|charcoal|titanium|slate|pearl|ivory|platinum)\b/i.test(colorName || '');
+      const isAchromaticTarget = tSat < 0.18 || isNamedNeutral;
+
+      // 4. Recolor ONLY the product body pixels, preserving 3D lighting, reflections & screen
+      for (let i = 0; i < totalPixels; i++) {
+        if (bgMask[i]) continue;
+        const p = i * 4;
+        const a = data[p + 3];
+        if (a < 25) continue;
+
+        const r = data[p], g = data[p + 1], b = data[p + 2];
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+        // Smoothly protect vivid colored screen wallpaper / RGB accents on neutral-body devices
+        let weight = 1.0;
+        if (protectVividScreen) {
+          if (sat >= 0.42) continue;
+          if (sat > 0.22) {
+            weight = 1.0 - ((sat - 0.22) / 0.20);
+          }
+        }
+
+        const normLum = Math.max(0, Math.min(1, (lum - minL) / Math.max(0.18, maxL - minL)));
+        let nr, ng, nb;
+
+        if (isAchromaticTarget) {
+          // Neutral targets: Black, Charcoal, Gray, Space Gray, Silver, White
+          let outLum;
+          if (tLum < 0.18) {
+            // Target: Black / Dark Charcoal
+            outLum = 0.04 + normLum * 0.24;
+          } else if (tLum <= 0.65) {
+            // Target: Gray / Space Gray / Graphite
+            const baseL = Math.max(0.26, tLum * 0.66);
+            const spanL = 0.42;
+            outLum = Math.min(0.92, baseL + Math.pow(normLum, 0.85) * spanL);
+          } else {
+            // Target: Silver / Pearl White
+            const baseL = Math.max(0.54, tLum * 0.74);
+            const spanL = 0.34;
+            outLum = Math.min(0.97, baseL + Math.pow(normLum, 0.85) * spanL);
+          }
+          // Apply subtle tint from target neutral (e.g. cool silver vs warm gray)
+          const tintScale = tLum > 0.02 ? (outLum / tLum) : outLum;
+          const neutralR = tLum > 0.02 ? Math.min(1, tr * tintScale) : outLum;
+          const neutralG = tLum > 0.02 ? Math.min(1, tg * tintScale) : outLum;
+          const neutralB = tLum > 0.02 ? Math.min(1, tb * tintScale) : outLum;
+          nr = (neutralR * 0.25 + outLum * 0.75) * 255;
+          ng = (neutralG * 0.25 + outLum * 0.75) * 255;
+          nb = (neutralB * 0.25 + outLum * 0.75) * 255;
+        } else {
+          // Chromatic targets: Blue, Red, Gold, Green, Pink, Purple, Navy, etc.
+          const shade = 0.28 + Math.pow(normLum, 0.82) * 0.92;
+          const specBoost = normLum > 0.78 ? (normLum - 0.78) * 1.15 : 0;
+          nr = Math.min(255, (tr * shade + specBoost) * 255);
+          ng = Math.min(255, (tg * shade + specBoost) * 255);
+          nb = Math.min(255, (tb * shade + specBoost) * 255);
+        }
+
+        data[p] = Math.round(r + (nr - r) * weight);
+        data[p + 1] = Math.round(g + (ng - g) * weight);
+        data[p + 2] = Math.round(b + (nb - b) * weight);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      recolorCanvas.style.display = 'block';
+      mainImg.style.visibility = 'hidden';
+    };
+    srcImg.onerror = function() {
+      recolorCanvas.style.display = 'none';
+      mainImg.style.visibility = 'visible';
+      const rgb = hexToRgb(targetHex);
+      const tLum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+      if (tLum > 0.35) {
+        mainImg.style.filter = 'brightness(1.38) contrast(0.92) saturate(0.2)';
+      } else {
+        mainImg.style.filter = 'brightness(0.75) contrast(1.1)';
+      }
+    };
+    srcImg.src = imgSrc;
+  }
+
+  // Parse per-colour variant metadata (images, independent stock, SKU, price)
+  const colorVariantsMap = {};
+  const colorDataEl = document.getElementById('color-variants-data');
+  if (colorDataEl) {
+    try {
+      const parsedVariants = JSON.parse(colorDataEl.textContent || '[]');
+      parsedVariants.forEach(v => {
+        if (v && v.name) {
+          colorVariantsMap[v.name.toLowerCase()] = v;
+        }
+      });
+    } catch (e) {
+      // Safe fallback
+    }
+  }
+
+  const displayPriceEl = document.getElementById('pdp-display-price');
+  const mobilePriceEl = document.getElementById('mobile-sticky-price-amount');
+  const stockStatusContainer = document.getElementById('pdp-stock-status-container');
+  const skuValueEl = document.getElementById('pdp-sku-value');
+  const maxStockHintEl = document.getElementById('pdp-max-stock-hint');
+  const qtyInput = document.getElementById('pdp-qty-input');
+  const minusBtn = document.getElementById('qty-minus-btn');
+  const plusBtn = document.getElementById('qty-plus-btn');
+  const mainAddBtn = document.getElementById('pdp-add-cart-btn');
+  const mainBuyBtn = document.getElementById('pdp-buy-now-btn');
+  const mobileAddBtn = document.getElementById('mobile-add-cart-btn');
+  const mobileBuyBtn = document.getElementById('mobile-buy-now-btn');
+
+  let maxStock = parseInt('{{ initial_stock_quantity|default:product.stock_quantity|default:0 }}', 10);
+  if (isNaN(maxStock)) maxStock = 0;
+
+  function updateStepperState() {
+    if (!qtyInput) return;
+    let currentVal = parseInt(qtyInput.value, 10) || 1;
+    if (maxStock > 0 && currentVal > maxStock) {
+      currentVal = maxStock;
+      qtyInput.value = currentVal;
+    } else if (maxStock > 0 && currentVal < 1) {
+      currentVal = 1;
+      qtyInput.value = currentVal;
+    }
+    qtyInput.max = String(Math.max(1, maxStock));
+    if (minusBtn) {
+      minusBtn.disabled = currentVal <= 1 || maxStock <= 0;
+    }
+    if (plusBtn) {
+      plusBtn.disabled = currentVal >= maxStock || maxStock <= 0;
+    }
+  }
+
+  function updateStockAndSkuUI(variantData) {
+    if (!variantData) return;
+
+    // 1. Update Price (uses variant price if set, or base effective price)
+    if (variantData.effective_price_formatted) {
+      if (displayPriceEl) displayPriceEl.textContent = variantData.effective_price_formatted;
+      if (mobilePriceEl) mobilePriceEl.textContent = variantData.effective_price_formatted;
+    }
+
+    // 2. Update SKU
+    if (skuValueEl && variantData.sku) {
+      skuValueEl.textContent = variantData.sku;
+    }
+
+    // 3. Update Independent Stock & Purchase Controls
+    const vStock = Math.max(0, parseInt(variantData.stock_quantity, 10) || 0);
+    maxStock = vStock;
+
+    if (stockStatusContainer) {
+      if (vStock > 5) {
+        stockStatusContainer.innerHTML = `
+          <div class="stock-status-pill stock-in">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>In Stock (${vStock} units available)</span>
+          </div>
+        `;
+      } else if (vStock > 0) {
+        stockStatusContainer.innerHTML = `
+          <div class="stock-status-pill stock-low">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Only ${vStock} items left in warehouse — order soon</span>
+          </div>
+        `;
+      } else {
+        stockStatusContainer.innerHTML = `
+          <div class="stock-status-pill stock-out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Currently Out of Stock for ${variantData.name}</span>
+          </div>
+        `;
+      }
+    }
+
+    if (maxStockHintEl) {
+      maxStockHintEl.textContent = vStock > 0 ? `(Max ${vStock} per order)` : '(Out of stock)';
+    }
+
+    const disablePurchase = vStock <= 0;
+    [mainAddBtn, mainBuyBtn, mobileAddBtn, mobileBuyBtn].forEach(btn => {
+      if (btn) {
+        btn.disabled = disablePurchase;
+        btn.style.opacity = disablePurchase ? '0.5' : '';
+        btn.style.cursor = disablePurchase ? 'not-allowed' : '';
+      }
+    });
+
+    updateStepperState();
+  }
+
+  function renderGalleryThumbnails(imagesList) {
+    if (!thumbsList) return;
+    if (!Array.isArray(imagesList) || imagesList.length <= 1) {
+      thumbsList.innerHTML = '';
+      thumbsList.style.display = 'none';
+      return;
+    }
+
+    thumbsList.innerHTML = '';
+    imagesList.forEach((imgObj, idx) => {
+      const div = document.createElement('div');
+      div.className = 'gallery-thumb' + (idx === 0 ? ' active' : '');
+      div.setAttribute('data-full-img', imgObj.url);
+      div.setAttribute('role', 'tab');
+      div.setAttribute('tabindex', '0');
+      div.setAttribute('aria-label', `Image ${idx + 1}`);
+      div.setAttribute('title', imgObj.caption || '');
+
+      const img = document.createElement('img');
+      img.src = imgObj.url;
+      img.alt = imgObj.caption || '';
+      img.onerror = function() { this.src = placeholderImgUrl; };
+      div.appendChild(img);
+      thumbsList.appendChild(div);
+    });
+    thumbsList.style.display = '';
+    bindThumbnailEvents(handleThumbActivated);
+  }
+
+  function handleThumbActivated(fullUrl) {
+    if (fullUrl) {
+      currentGalleryImgUrl = fullUrl;
+    }
+    if (!activeColorState.isDefault && !activeColorState.hasDistinctImg && activeColorState.hex && fullUrl) {
+      setTimeout(() => {
+        recolorProductBody(fullUrl, activeColorState.hex, activeColorState.name);
+      }, 140);
+    } else {
+      clearBodyRecolor();
+    }
+  }
+
+  // Bind initial rendered thumbnails
+  bindThumbnailEvents(handleThumbActivated);
+
+  function changeProductColor(colorName, colorImg, colorHex, isDefault) {
+    // 1. Update text label
+    if (colorLabel) {
+      colorLabel.textContent = colorName;
+    }
+
+    const variantData = colorVariantsMap[(colorName || '').toLowerCase()] || null;
+    const hasOwnGallery = Boolean(variantData && variantData.has_own_images && Array.isArray(variantData.images) && variantData.images.length > 0);
+    const wasDistinctImg = activeColorState.hasDistinctImg;
+    const hasDistinctImg = hasOwnGallery || Boolean(colorImg && colorImg !== defaultProductImgUrl);
+
+    activeColorState = {
+      name: colorName,
+      hex: colorHex,
+      isDefault: Boolean(isDefault),
+      hasDistinctImg: hasDistinctImg
+    };
+
+    // 2. Update radio and active swatch styling (clear highlight on selected colour)
+    colorItems.forEach(item => {
+      if (item.getAttribute('data-color-name') === colorName) {
+        item.classList.add('selected');
+        const radio = item.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+      } else {
+        item.classList.remove('selected');
+      }
+    });
+
+    // 3. Apply THIS colour's own uploaded images (never mixing another colour's images)
+    if (hasOwnGallery && mainImg) {
+      clearBodyRecolor();
+      const firstImgUrl = variantData.images[0].url;
+      currentGalleryImgUrl = firstImgUrl;
+      mainImg.style.opacity = '0.45';
+      setTimeout(() => {
+        mainImg.src = firstImgUrl;
+        mainImg.style.opacity = '1';
+      }, 100);
+      renderGalleryThumbnails(variantData.images);
+    } else if (hasDistinctImg && mainImg) {
+      clearBodyRecolor();
+      currentGalleryImgUrl = colorImg;
+      mainImg.src = colorImg;
+    } else if (isDefault) {
+      if (wasDistinctImg && mainImg) {
+        mainImg.src = currentGalleryImgUrl || defaultProductImgUrl;
+      }
+      clearBodyRecolor();
+    } else if (mainImg) {
+      const targetBaseImg = wasDistinctImg ? (currentGalleryImgUrl || defaultProductImgUrl) : (currentGalleryImgUrl || mainImg.src || defaultProductImgUrl);
+      if (wasDistinctImg) {
+        mainImg.src = targetBaseImg;
+      }
+      recolorProductBody(targetBaseImg, colorHex, colorName);
+    }
+
+    // 4. Update Stock, SKU, Price, and Quantity Stepper for this colour variant
+    if (variantData) {
+      updateStockAndSkuUI(variantData);
+    }
+
+    // 5. Show clean color indicator
+    showIndicator(`Color: ${colorName}`);
+  }
+
+  // Bind clicks and keyboard selection to product's entered color swatches
+  colorItems.forEach(item => {
+    function handleColorSelect() {
+      const cName = item.getAttribute('data-color-name');
+      const cImg = item.getAttribute('data-color-img');
+      const cHex = item.getAttribute('data-color-hex');
+      const isDef = item.getAttribute('data-is-default') === 'true';
+      changeProductColor(cName, cImg, cHex, isDef);
+    }
+    item.addEventListener('click', handleColorSelect);
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleColorSelect();
+      }
+    });
+  });
+
+  // Also support standard radio change events
+  colorRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        const item = radio.closest('.color-swatch-item');
+        const cImg = radio.getAttribute('data-color-img') || (item ? item.getAttribute('data-color-img') : '');
+        const cHex = radio.getAttribute('data-color-hex') || (item ? item.getAttribute('data-color-hex') : '');
+        const isDef = (radio.getAttribute('data-is-default') || (item ? item.getAttribute('data-is-default') : 'false')) === 'true';
+        changeProductColor(radio.value, cImg, cHex, isDef);
+      }
+    });
+  });
+
+  // 4. Quantity Stepper (+/- buttons with dynamic colour stock boundary checking)
+  if (minusBtn && qtyInput) {
+    minusBtn.addEventListener('click', () => {
+      let val = parseInt(qtyInput.value, 10) || 1;
+      if (val > 1) {
+        qtyInput.value = val - 1;
+        updateStepperState();
+      }
+    });
+  }
+
+  if (plusBtn && qtyInput) {
+    plusBtn.addEventListener('click', () => {
+      let val = parseInt(qtyInput.value, 10) || 1;
+      if (val < maxStock) {
+        qtyInput.value = val + 1;
+        updateStepperState();
+      } else {
+        if (window.NexoraCart && window.NexoraCart.showToast) {
+          window.NexoraCart.showToast(`Maximum available units for this colour is ${maxStock}.`, 'error');
+        }
+      }
+    });
+  }
+  updateStepperState();
+
+  // 5. Postal PIN Code Delivery Checker
+  const pincodeInput = document.getElementById('delivery-pincode-input');
+  const feedbackBox = document.getElementById('delivery-feedback');
+  const checkBtn = document.getElementById('delivery-check-btn');
+
+  window.checkPincodeDelivery = function() {
+    if (!pincodeInput || !feedbackBox) return;
+    const pin = pincodeInput.value.trim().replace(/\D/g, '');
+
+    if (pin.length !== 6 || pin.startsWith('0')) {
+      feedbackBox.className = 'delivery-feedback error';
+      feedbackBox.textContent = 'Please enter a valid 6-digit postal PIN code.';
+      return;
+    }
+
+    const originalBtnHtml = checkBtn ? checkBtn.innerHTML : 'Check';
+    if (checkBtn) {
+      checkBtn.disabled = true;
+      checkBtn.innerHTML = `<span>Checking...</span>`;
+    }
+
+    fetch(`/api/check-delivery/?pincode=${encodeURIComponent(pin)}`, {
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.deliverable) {
+        feedbackBox.className = 'delivery-feedback success';
+        feedbackBox.innerHTML = `
+          <strong>Delivery by ${data.estimated_date}</strong> &bull; Free Express Shipping
+          <div style="font-size: 0.78rem; margin-top: 0.25rem; opacity: 0.9;">Cash on delivery available to PIN ${pin}</div>
+        `;
+      } else {
+        feedbackBox.className = 'delivery-feedback error';
+        feedbackBox.textContent = data.message || 'Delivery is currently unavailable for this PIN code.';
+      }
+    })
+    .catch(() => {
+      feedbackBox.className = 'delivery-feedback error';
+      feedbackBox.textContent = 'Unable to verify delivery estimate right now. Please try again.';
+    })
+    .finally(() => {
+      if (checkBtn) {
+        checkBtn.disabled = false;
+        checkBtn.innerHTML = originalBtnHtml;
+      }
+    });
+  };
+
+  // Auto-check if pincode was prefilled from session/profile
+  if (pincodeInput && pincodeInput.value && pincodeInput.value.length === 6) {
+    window.checkPincodeDelivery();
+  }
+
+  // 6. Synchronize Mobile Sticky Action Bar with Main PDP Form
+  if (mobileAddBtn && mainAddBtn) {
+    mobileAddBtn.addEventListener('click', () => {
+      mainAddBtn.click();
+    });
+  }
+
+  if (mobileBuyBtn && mainBuyBtn) {
+    mobileBuyBtn.addEventListener('click', () => {
+      mainBuyBtn.click();
+    });
+  }
+
+})();
+</script>
+{% endblock %}

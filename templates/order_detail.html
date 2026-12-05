@@ -1,0 +1,411 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Details #{{ order.order_id }} | BUYORA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+<style>
+.order-detail-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+  box-sizing: border-box;
+}
+
+.order-detail-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--acc-border);
+}
+
+.order-detail-header-titles h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--acc-text-main);
+  margin: 0 0 0.4rem 0;
+}
+
+.order-detail-header-titles p {
+  color: var(--acc-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* Tracking Timeline */
+.tracking-card {
+  background: var(--acc-surface);
+  border: 1px solid var(--acc-border);
+  border-radius: var(--acc-radius-xl);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--acc-shadow-subtle);
+}
+
+.tracking-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--acc-gold);
+  margin-bottom: 1.5rem;
+}
+
+.luxury-timeline {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.luxury-timeline::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  background: var(--acc-border);
+  z-index: 1;
+}
+
+.timeline-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.step-node {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid var(--acc-border);
+  color: var(--acc-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.timeline-step-item.active .step-node {
+  background: #0D0D11;
+  border-color: var(--acc-gold);
+  color: var(--acc-gold);
+  box-shadow: 0 0 16px rgba(201, 164, 92, 0.4);
+}
+
+.step-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--acc-text-muted);
+  text-align: center;
+}
+
+.timeline-step-item.active .step-label {
+  color: var(--acc-text-main);
+  font-weight: 700;
+}
+
+/* Order Content 2-Column Summary */
+.order-dossier-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+.order-items-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.order-items-table th {
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--acc-text-muted);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--acc-border);
+}
+
+.order-items-table td {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--acc-border-subtle);
+  vertical-align: middle;
+}
+
+.order-item-cell {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.order-item-img {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--acc-radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--acc-border-subtle);
+}
+
+.order-item-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--acc-text-main);
+  text-decoration: none;
+}
+
+.order-item-name:hover {
+  color: var(--acc-gold);
+}
+
+.order-summary-box {
+  background: var(--acc-surface-subtle);
+  border: 1px solid var(--acc-border);
+  border-radius: var(--acc-radius-lg);
+  padding: 1.5rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--acc-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.summary-row.total-row {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--acc-text-main);
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--acc-border);
+}
+
+.summary-row.total-row .val {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--acc-gold);
+  font-size: 1.35rem;
+}
+
+@media (max-width: 800px) {
+  .order-dossier-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .order-detail-container {
+    padding: 1.5rem 1rem 3.5rem;
+  }
+  .order-detail-header-titles h1 {
+    font-size: 1.55rem;
+  }
+  .tracking-card {
+    padding: 1.25rem;
+  }
+  .luxury-timeline::before {
+    top: 14px;
+    left: 16px;
+    right: 16px;
+  }
+  .step-node {
+    width: 28px;
+    height: 28px;
+    font-size: 0.72rem;
+    margin-bottom: 0.45rem;
+  }
+  .step-label {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+  }
+  .order-items-table th,
+  .order-items-table td {
+    padding: 0.85rem 0.4rem;
+  }
+  .order-item-img {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-detail-container">
+
+  <!-- Breadcrumb -->
+  <nav class="account-breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}">Home</a>
+    <span class="sep">&rsaquo;</span>
+    <a href="{% url 'profile' %}">Account</a>
+    <span class="sep">&rsaquo;</span>
+    <a href="{% url 'orders_list' %}">Orders</a>
+    <span class="sep">&rsaquo;</span>
+    <span class="current">#{{ order.order_id }}</span>
+  </nav>
+
+  <!-- Header -->
+  <header class="order-detail-header-flex">
+    <div class="order-detail-header-titles">
+      <h1>Order Dossier #{{ order.order_id }}</h1>
+      <p>Initiated on {{ order.created_at|date:"F j, Y, g:i a" }} &bull; Priority Logistics</p>
+    </div>
+    <div>
+      <span class="order-status-badge status-{{ order.order_status|lower }}" style="padding: 0.45rem 1rem; font-size: 0.8125rem;">
+        Status: {{ order.order_status }}
+      </span>
+    </div>
+  </header>
+
+  <!-- Tracking Timeline Progress -->
+  <section class="tracking-card" aria-label="Dispatch Progress">
+    <span class="tracking-title">Consignment Journey &amp; Milestones</span>
+    
+    <div class="luxury-timeline">
+      {% for st in statuses %}
+        <div class="timeline-step-item {% if forloop.counter0 <= status_index %}active{% endif %}">
+          <div class="step-node">
+            {% if forloop.counter0 < status_index %}
+              &#10003;
+            {% else %}
+              {{ forloop.counter }}
+            {% endif %}
+          </div>
+          <span class="step-label">{{ st }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Grid of Content: Items & Financial / Shipping Summary -->
+  <div class="order-dossier-grid">
+    
+    <!-- Left: Items Table -->
+    <div class="luxury-content-card">
+      <div class="card-header-bar" style="margin-bottom: 1rem;">
+        <div class="card-header-titles">
+          <span class="card-header-eyebrow">Manifest</span>
+          <h2 class="card-header-title">Acquired Silhouettes &amp; Tech</h2>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table class="order-items-table" style="min-width: 420px;">
+          <thead>
+            <tr>
+              <th>Product Specification</th>
+              <th style="text-align: center;">Qty</th>
+              <th style="text-align: right;">Valuation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <div class="order-item-cell">
+                    {% if item.product %}
+                      <a href="{% url 'product_detail' item.product.slug %}">
+                        <img src="{{ item.product.get_image_url }}" alt="{{ item.product_name }}" class="order-item-img" onerror="this.src='{% static 'images/placeholder.svg' %}'">
+                      </a>
+                    {% endif %}
+                    <div>
+                      {% if item.product %}
+                        <a href="{% url 'product_detail' item.product.slug %}" class="order-item-name">{{ item.product_name }}</a>
+                      {% else %}
+                        <span class="order-item-name">{{ item.product_name }}</span>
+                      {% endif %}
+                      <div style="font-size: 0.75rem; color: var(--acc-text-muted); margin-top: 0.2rem;">
+                        Unit: {{ item.price|inr }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td style="text-align: center; font-weight: 700; color: var(--acc-text-main);">
+                  {{ item.quantity }}
+                </td>
+                <td style="text-align: right; font-weight: 700; color: var(--acc-text-main); white-space: nowrap;">
+                  {{ item.subtotal|inr }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Client Navigation Controls -->
+      <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+        <a href="{% url 'orders_list' %}" class="btn-luxury-cancel" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+          <span aria-hidden="true">&larr;</span>
+          <span>Return to Orders</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Delivery Coordinates & Investment Summary -->
+    <div>
+      
+      <!-- Delivery Coordinates -->
+      <div class="luxury-content-card" style="margin-bottom: 1.5rem;">
+        <div class="card-header-bar" style="margin-bottom: 1rem; padding-bottom: 0.75rem;">
+          <div class="card-header-titles">
+            <span class="card-header-eyebrow">Logistics</span>
+            <h3 class="card-header-title" style="font-size: 1.15rem;">Delivery Destination</h3>
+          </div>
+        </div>
+
+        <div style="font-size: 0.9375rem; color: var(--acc-text-main); line-height: 1.6;">
+          <div style="font-weight: 700; margin-bottom: 0.25rem;">{{ order.customer_name }}</div>
+          <div style="color: var(--acc-text-muted);">
+            {{ order.address }}<br>
+            {{ order.city }}, {{ order.state }} &mdash; {{ order.pincode }}<br>
+            <strong>Phone:</strong> {{ order.phone }}<br>
+            <strong>Email:</strong> {{ order.email }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial Valuation -->
+      <div class="order-summary-box">
+        <span class="card-header-eyebrow" style="display: block; margin-bottom: 1rem;">Settlement Overview</span>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ order.total_amount|inr }}</span>
+        </div>
+        <div class="summary-row">
+          <span>White-Glove Insured Delivery</span>
+          <span style="color: #10B981; font-weight: 700;">COMPLIMENTARY</span>
+        </div>
+        <div class="summary-row">
+          <span>Payment Tender</span>
+          <span style="font-weight: 600; color: var(--acc-text-main);">{{ order.payment_method }}</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Grand Investment</span>
+          <span class="val">{{ order.total_amount|inr }}</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

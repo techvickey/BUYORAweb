@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" width="100%" height="100%" fill="none">
+  <defs>
+    <!-- Gift Box Gradients -->
+    <linearGradient id="boxFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="boxSide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+    <linearGradient id="boxTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+
+    <!-- Purple Ribbon Gradients -->
+    <linearGradient id="ribbonPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="50%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#581c87" />
+    </linearGradient>
+    <linearGradient id="ribbonLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+
+    <!-- Drop Shadow Filter -->
+    <filter id="boxShadow" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#3b0764" flood-opacity="0.28" />
+    </filter>
+  </defs>
+
+  <!-- Ground Soft Shadow -->
+  <ellipse cx="180" cy="225" rx="110" ry="24" fill="#3b0764" opacity="0.3" />
+
+  <!-- 3D Gift Box Isometric Body -->
+  <g filter="url(#boxShadow)" transform="translate(10, 10)">
+    <!-- Box Left Face -->
+    <path d="M 60,110 L 155,160 L 155,215 L 60,165 Z" fill="url(#boxFront)" />
+    <!-- Box Right Face -->
+    <path d="M 155,160 L 260,105 L 260,160 L 155,215 Z" fill="url(#boxSide)" />
+    <!-- Box Top Face Lid -->
+    <path d="M 60,110 L 165,55 L 260,105 L 155,160 Z" fill="url(#boxTop)" />
+
+    <!-- Ribbon Across Top (Left to Right) -->
+    <path d="M 105,86 L 125,76 L 215,124 L 195,134 Z" fill="url(#ribbonPurple)" />
+    <!-- Ribbon Across Top (Front to Back) -->
+    <path d="M 112,137 L 132,147 L 212,105 L 192,95 Z" fill="url(#ribbonPurple)" />
+
+    <!-- Ribbon Vertical Left Face -->
+    <path d="M 102,132 L 118,140 L 118,195 L 102,187 Z" fill="url(#ribbonPurple)" />
+    <!-- Ribbon Vertical Right Face -->
+    <path d="M 203,135 L 219,127 L 219,182 L 203,190 Z" fill="url(#ribbonPurple)" />
+
+    <!-- 3D Decorative Bow Loop Left -->
+    <path d="M 155,110 C 120,60 90,80 145,105 Z" fill="url(#ribbonLight)" />
+    <!-- 3D Decorative Bow Loop Right -->
+    <path d="M 155,110 C 190,55 230,75 165,105 Z" fill="url(#ribbonLight)" />
+    <!-- 3D Bow Loop Top Left -->
+    <path d="M 155,108 C 130,45 160,35 155,108 Z" fill="url(#ribbonPurple)" />
+    <!-- 3D Bow Loop Top Right -->
+    <path d="M 155,108 C 180,45 150,35 155,108 Z" fill="url(#ribbonPurple)" />
+    <!-- Center Bow Knot -->
+    <ellipse cx="155" cy="107" rx="11" ry="9" fill="url(#ribbonPurple)" />
+    <!-- Ribbon Tails flowing down -->
+    <path d="M 150,112 Q 135,140 120,155 Q 130,152 145,130 Z" fill="url(#ribbonPurple)" />
+    <path d="M 160,112 Q 185,135 200,148 Q 185,140 165,128 Z" fill="url(#ribbonPurple)" />
+  </g>
+
+  <!-- Floating "30% OFF" Circular Badge -->
+  <g filter="url(#boxShadow)" transform="translate(250, 60)">
+    <!-- White Circle Background with Subtle Purple Glow -->
+    <circle cx="45" cy="45" r="42" fill="#ffffff" stroke="#f3e8ff" stroke-width="3" />
+    <circle cx="45" cy="45" r="37" fill="#faf5ff" />
+    <!-- Text "30%" -->
+    <text x="45" y="44" font-family="-apple-system, system-ui, sans-serif" font-weight="900" font-size="22" fill="#6d28d9" text-anchor="middle" letter-spacing="-0.5">30%</text>
+    <!-- Text "OFF" -->
+    <text x="45" y="60" font-family="-apple-system, system-ui, sans-serif" font-weight="800" font-size="12" fill="#7c3aed" text-anchor="middle" letter-spacing="1">OFF</text>
+  </g>
+
+  <!-- Sparkles -->
+  <g fill="#ffffff" opacity="0.9">
+    <path d="M 40,70 Q 40,77 47,77 Q 40,77 40,84 Q 40,77 33,77 Q 40,77 40,70 Z" />
+    <path d="M 80,40 Q 80,45 85,45 Q 80,45 80,50 Q 80,45 75,45 Q 80,45 80,40 Z" />
+    <path d="M 230,30 Q 230,36 236,36 Q 230,36 230,42 Q 230,36 224,36 Q 230,36 230,30 Z" />
+  </g>
+</svg>

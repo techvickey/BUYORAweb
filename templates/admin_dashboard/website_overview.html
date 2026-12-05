@@ -1,0 +1,278 @@
+{% extends "admin_dashboard/owner_base.html" %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}Website Owner Admin &bull; Platform Overview | BUYORA{% endblock %}
+
+{% block content %}
+<div class="admin-main-inner dash-page-pad" style="max-width: 1440px; margin: 0 auto; width: 100%;">
+  
+  <!-- Header Title & Role Badge -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+        <h1 style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em;">Website Owner Admin Dashboard</h1>
+        <span style="font-size: 0.75rem; font-weight: 800; background: #FF6B00; color: #FFFFFF; padding: 3px 10px; border-radius: 9999px; letter-spacing: 0.05em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(255, 107, 0, 0.3);">Super Admin</span>
+      </div>
+      <p style="font-size: 0.875rem; color: #64748B; margin: 0;">
+        Full platform oversight: registered companies, sellers, cross-brand catalog, orders, and sales revenue.
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+      <a href="{% url 'website_admin_companies' %}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #FF6B00; color: #FFFFFF; padding: 0.6rem 1.15rem; border-radius: 8px; font-size: 0.875rem; font-weight: 700; text-decoration: none; box-shadow: 0 2px 8px rgba(255, 107, 0, 0.35);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Manage Companies</span>
+      </a>
+      <a href="{% url 'home' %}" target="_blank" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+        <span>View Customer Storefront</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Pending Approvals Alert Banner (If Any Pending) -->
+  {% if pending_companies > 0 %}
+    <div style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.08);">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: #FEF3C7; color: #D97706; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size: 0.9375rem; font-weight: 700; color: #92400E;">{{ pending_companies }} Company Registration{{ pending_companies|pluralize }} Awaiting Approval</div>
+          <div style="font-size: 0.8125rem; color: #B45309;">New sellers have submitted company credentials and cannot publish products until you approve them.</div>
+        </div>
+      </div>
+      <a href="{% url 'website_admin_companies' %}?status=Pending" style="background: #D97706; color: #FFFFFF; font-weight: 700; font-size: 0.8125rem; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.2);">
+        Review Pending Applications &rarr;
+      </a>
+    </div>
+  {% endif %}
+
+  <!-- Platform Overview Metric Cards -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+    
+    <!-- 1. Registered Companies -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8125rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Registered Companies</span>
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: #FFF1E6; color: #FF6B00; display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+      </div>
+      <div style="font-size: 2rem; font-weight: 800; color: #0F172A; line-height: 1.2; margin-bottom: 0.5rem;">
+        {{ total_companies }}
+      </div>
+      <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; flex-wrap: wrap;">
+        <span style="color: #059669; font-weight: 700;">{{ active_companies }} Active</span>
+        <span style="color: #CBD5E1;">&bull;</span>
+        <span style="color: #D97706; font-weight: 700;">{{ pending_companies }} Pending</span>
+        <span style="color: #CBD5E1;">&bull;</span>
+        <span style="color: #DC2626; font-weight: 700;">{{ suspended_companies }} Inactive</span>
+      </div>
+    </div>
+
+    <!-- 2. Active Platform Products -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8125rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Products</span>
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+        </div>
+      </div>
+      <div style="font-size: 2rem; font-weight: 800; color: #0F172A; line-height: 1.2; margin-bottom: 0.5rem;">
+        {{ total_products }}
+      </div>
+      <div style="font-size: 0.75rem; color: #64748B;">
+        Distributed across all seller catalogs
+      </div>
+    </div>
+
+    <!-- 3. Customers -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8125rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Customers</span>
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: #F5F3FF; color: #7C3AED; display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+      </div>
+      <div style="font-size: 2rem; font-weight: 800; color: #0F172A; line-height: 1.2; margin-bottom: 0.5rem;">
+        {{ total_customers }}
+      </div>
+      <div style="font-size: 0.75rem; color: #64748B;">
+        Verified buyer accounts
+      </div>
+    </div>
+
+    <!-- 4. Total Platform Orders -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8125rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em;">Total Orders</span>
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </div>
+      </div>
+      <div style="font-size: 2rem; font-weight: 800; color: #0F172A; line-height: 1.2; margin-bottom: 0.5rem;">
+        {{ total_orders }}
+      </div>
+      <div style="font-size: 0.75rem; color: #64748B;">
+        Transactions fulfilled platform-wide
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Highlight Revenue Card -->
+  <div style="background: linear-gradient(135deg, #171717 0%, #262626 100%); border: 1px solid #333333; border-radius: 12px; padding: 1.5rem 1.75rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+    <div>
+      <div style="font-size: 0.8125rem; font-weight: 700; color: #A3A3A3; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.35rem;">
+        Total Platform Gross Merchandise Value (GMV)
+      </div>
+      <div style="font-size: 2.25rem; font-weight: 800; color: #FF8A00; line-height: 1.1; letter-spacing: -0.02em;">
+        {{ total_sales|inr }}
+      </div>
+      <div style="font-size: 0.8125rem; color: #737373; margin-top: 0.35rem;">
+        Aggregated sales across all active seller companies and fulfilled orders
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+      <a href="{% url 'admin_payments' %}" style="background: rgba(255,107,0,0.18); border: 1px solid rgba(255,107,0,0.4); color: #FF9E40; padding: 0.55rem 1.1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+        <span>Settlements & Reports</span>
+        &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- Main 2-Column Split: Companies Table & Recent Orders -->
+  <div class="dash-overview-split">
+    
+    <!-- Left: Registered Companies Snapshot -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0;">Registered Companies ({{ total_companies }})</h2>
+        <a href="{% url 'website_admin_companies' %}" style="font-size: 0.8125rem; color: #FF6B00; font-weight: 700; text-decoration: none;">View All &rarr;</a>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8125rem;">
+          <thead>
+            <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #64748B;">
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Company</th>
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Seller / Owner</th>
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Products</th>
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Status</th>
+              <th style="padding: 0.75rem 1rem; text-align: right; font-weight: 700;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in recent_companies %}
+              <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+                <td style="padding: 0.75rem 1rem;">
+                  <div style="font-weight: 700; color: #0F172A;">{{ c.name }}</div>
+                  <div style="font-size: 0.75rem; color: #64748B;">ID: {{ c.seller_id }}</div>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <div style="color: #334155; font-weight: 500;">{{ c.owner_name }}</div>
+                  <div style="font-size: 0.75rem; color: #94A3B8;">{{ c.email }}</div>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <span style="font-weight: 700; color: #0F172A;">{{ c.products.count }}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  {% if c.status == 'Active' %}
+                    <span style="background: #ECFDF5; color: #047857; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-size: 0.6875rem; text-transform: uppercase;">Active</span>
+                  {% elif c.status == 'Pending' %}
+                    <span style="background: #FEF3C7; color: #B45309; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-size: 0.6875rem; text-transform: uppercase;">Pending</span>
+                  {% elif c.status == 'Suspended' %}
+                    <span style="background: #FEE2E2; color: #B91C1C; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-size: 0.6875rem; text-transform: uppercase;">Suspended</span>
+                  {% else %}
+                    <span style="background: #F1F5F9; color: #475569; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-size: 0.6875rem; text-transform: uppercase;">{{ c.status }}</span>
+                  {% endif %}
+                </td>
+                <td style="padding: 0.75rem 1rem; text-align: right;">
+                  <a href="{% url 'website_admin_company_detail' c.id %}" style="color: #FF6B00; font-weight: 700; text-decoration: none;">Details &rarr;</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" style="padding: 2rem; text-align: center; color: #64748B;">No companies registered yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right: Recent Platform Orders Snapshot -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0;">Recent Platform Orders</h2>
+        <a href="{% url 'admin_orders' %}" style="font-size: 0.8125rem; color: #FF6B00; font-weight: 700; text-decoration: none;">All Orders &rarr;</a>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8125rem;">
+          <thead>
+            <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #64748B;">
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Order #</th>
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Customer</th>
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Amount</th>
+              <th style="padding: 0.75rem 1rem; font-weight: 700;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in recent_orders %}
+              <tr style="border-bottom: 1px solid #F1F5F9;">
+                <td style="padding: 0.75rem 1rem;">
+                  <span style="font-weight: 700; color: #FF6B00;">#{{ o.order_id }}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <div style="color: #0F172A; font-weight: 600;">{{ o.customer_name }}</div>
+                  <div style="font-size: 0.75rem; color: #94A3B8;">{{ o.created_at|date:"d M Y" }}</div>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <span style="font-weight: 700; color: #0F172A;">{{ o.total_amount|inr }}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <span style="font-size: 0.75rem; font-weight: 700; color: #334155; background: #F1F5F9; padding: 2px 7px; border-radius: 4px;">{{ o.order_status }}</span>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" style="padding: 2rem; text-align: center; color: #64748B;">No orders placed yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

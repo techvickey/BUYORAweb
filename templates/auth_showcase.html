@@ -1,0 +1,86 @@
+{% load static %}
+<div class="auth-showcase-column" id="authShowcase">
+  <div class="auth-showcase-content">
+    
+    <!-- Brand Header: BUYORA Logo & Typography -->
+    <a href="{% url 'home' %}" class="auth-brand-header" title="BUYORA - Shop Smarter, Live Better" style="display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; margin-bottom: 2rem;">
+      <img src="{% static 'images/buyora_logo.png' %}" alt="BUYORA Logo" style="width: 52px; height: 52px; object-fit: contain; display: block; flex-shrink: 0;">
+      <div style="display: flex; flex-direction: column;">
+        <span style="font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; color: #FFFFFF; line-height: 1;">
+          BUY<span style="color: #FF6B00;">ORA</span>
+        </span>
+        <span style="font-size: 0.625rem; font-weight: 700; letter-spacing: 2px; color: #94A3B8; text-transform: uppercase; margin-top: 3px;">
+          Shop Smarter, Live Better
+        </span>
+      </div>
+    </a>
+
+    <!-- Big Display Title -->
+    <h1 class="auth-showcase-headline" style="font-size: 2.25rem; font-weight: 800; line-height: 1.15; color: #FFFFFF; margin-bottom: 1rem; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;">
+      Shop <span style="color: #FF6B00;">Smarter.</span><br>
+      Live <span style="color: #FF8A00;">Better.</span>
+    </h1>
+
+    <!-- Subtitle paragraph -->
+    <p class="auth-showcase-subtext" style="font-size: 0.9375rem; color: #94A3B8; line-height: 1.6; margin-bottom: 2rem;">
+      Access your verified BUYORA account to manage orders, fast track priority dispatches, and save your favourite wishlists.
+    </p>
+
+    <!-- 3 Feature Highlight Badges (Zero-pill, luxury typographic layout) -->
+    <div class="auth-features-list">
+      <div class="auth-feature-item">
+        <div class="auth-feature-circle" style="background: rgba(255, 107, 0, 0.15); color: #FF6B00; border: 1px solid rgba(255, 107, 0, 0.3);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="auth-feature-meta">
+          <span class="auth-feature-title" style="color: #FFFFFF; font-weight: 700;">Verified Access</span>
+          <span class="auth-feature-desc" style="color: #94A3B8;">Instant OTP Security</span>
+        </div>
+      </div>
+
+      <div class="auth-feature-item">
+        <div class="auth-feature-circle" style="background: rgba(255, 107, 0, 0.15); color: #FF6B00; border: 1px solid rgba(255, 107, 0, 0.3);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <div class="auth-feature-meta">
+          <span class="auth-feature-title" style="color: #FFFFFF; font-weight: 700;">Fast Delivery</span>
+          <span class="auth-feature-desc" style="color: #94A3B8;">Insured Priority Dispatch</span>
+        </div>
+      </div>
+
+      <div class="auth-feature-item">
+        <div class="auth-feature-circle" style="background: rgba(255, 107, 0, 0.15); color: #FF6B00; border: 1px solid rgba(255, 107, 0, 0.3);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="auth-feature-meta">
+          <span class="auth-feature-title" style="color: #FFFFFF; font-weight: 700;">100% Authentic</span>
+          <span class="auth-feature-desc" style="color: #94A3B8;">Certified Quality Products</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Editorial Photography Asset -->
+  <div class="auth-showcase-visual">
+    <div class="auth-photo-frame">
+      <img src="{% static 'images/hero_luxury_fashion.jpg' %}" alt="BUYORA Products Collection" class="auth-showcase-img" loading="eager">
+      <div class="auth-photo-scrim"></div>
+      <div class="auth-photo-caption">
+        <span class="caption-eyebrow" style="color: #FF9E40; font-weight: 700;">BUYORA E-Commerce</span>
+        <span class="caption-title" style="color: #FFFFFF; font-weight: 600;">Shop Top Brands &bull; Verified Quality</span>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" width="100%" height="100%" fill="none">
+  <defs>
+    <linearGradient id="fashionBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5d0fe" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="sweaterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#7e22ce" />
+    </linearGradient>
+    <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b0764" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <filter id="fashionShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#a855f7" flood-opacity="0.2" />
+    </filter>
+  </defs>
+
+  <!-- Background Soft Aura -->
+  <circle cx="200" cy="140" r="100" fill="url(#fashionBg)" />
+  <circle cx="250" cy="90" r="40" fill="#fdf4ff" opacity="0.8" />
+
+  <!-- Fashion Model Illustration -->
+  <g filter="url(#fashionShadow)">
+    <!-- Hair Back -->
+    <path d="M 150,70 C 130,120 120,180 140,220 C 155,250 190,260 210,260 C 230,260 265,250 280,220 C 300,180 290,120 270,70 C 250,30 170,30 150,70 Z" fill="url(#hairGrad)" />
+
+    <!-- Neck & Shoulders -->
+    <path d="M 195,140 L 225,140 L 228,175 L 192,175 Z" fill="#fbcfe8" />
+
+    <!-- Head & Face -->
+    <ellipse cx="210" cy="115" rx="34" ry="42" fill="#fed7aa" />
+
+    <!-- Stylish Sunglasses -->
+    <g>
+      <!-- Sunglasses Frame -->
+      <path d="M 180,105 C 180,98 240,98 240,105 C 240,108 238,110 234,110 L 224,110 C 220,110 218,106 210,106 C 202,106 200,110 196,110 L 186,110 C 182,110 180,108 180,105 Z" fill="#18181b" />
+      <!-- Left Lens (Cat-eye chic) -->
+      <path d="M 182,106 C 182,106 204,104 206,112 C 208,122 198,128 188,126 C 180,124 178,115 182,106 Z" fill="#09090b" stroke="#7e22ce" stroke-width="1.5" />
+      <ellipse cx="194" cy="113" rx="8" ry="3" fill="#ffffff" opacity="0.3" transform="rotate(-15 194 113)" />
+      <!-- Right Lens -->
+      <path d="M 238,106 C 238,106 216,104 214,112 C 212,122 222,128 232,126 C 240,124 242,115 238,106 Z" fill="#09090b" stroke="#7e22ce" stroke-width="1.5" />
+      <ellipse cx="226" cy="113" rx="8" ry="3" fill="#ffffff" opacity="0.3" transform="rotate(-15 226 113)" />
+    </g>
+
+    <!-- Nose & Lips -->
+    <path d="M 210,122 L 208,129 L 212,129" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 202,138 C 205,142 215,142 218,138" fill="#e11d48" stroke="#be123c" stroke-width="1" />
+
+    <!-- Chic Hair Waves Front -->
+    <path d="M 174,75 C 160,110 165,150 170,170 C 172,150 178,120 185,100 Z" fill="url(#hairGrad)" />
+    <path d="M 246,75 C 260,110 255,150 250,170 C 248,150 242,120 235,100 Z" fill="url(#hairGrad)" />
+
+    <!-- Gold Hoop Earrings -->
+    <ellipse cx="174" cy="128" rx="3" ry="8" fill="none" stroke="#fbbf24" stroke-width="2.5" />
+    <ellipse cx="246" cy="128" rx="3" ry="8" fill="none" stroke="#fbbf24" stroke-width="2.5" />
+
+    <!-- Purple Knit Sweater -->
+    <path d="M 192,175 C 180,180 150,195 130,225 L 120,280 L 300,280 L 290,225 C 270,195 240,180 228,175 Z" fill="url(#sweaterGrad)" />
+    <!-- Sweater Turtleneck Collar -->
+    <path d="M 190,165 C 190,160 230,160 230,165 L 232,185 C 232,190 188,190 188,185 Z" fill="#6b21a8" />
+    <line x1="192" y1="170" x2="228" y2="170" stroke="#a855f7" stroke-width="1.5" />
+    <line x1="192" y1="175" x2="228" y2="175" stroke="#a855f7" stroke-width="1.5" />
+    <line x1="192" y1="180" x2="228" y2="180" stroke="#a855f7" stroke-width="1.5" />
+
+    <!-- Sweater Knit Texture Lines -->
+    <path d="M 160,215 Q 165,245 160,280" stroke="#9333ea" stroke-width="2" stroke-dasharray="4,3" />
+    <path d="M 185,205 Q 190,240 185,280" stroke="#9333ea" stroke-width="2" stroke-dasharray="4,3" />
+    <path d="M 235,205 Q 230,240 235,280" stroke="#9333ea" stroke-width="2" stroke-dasharray="4,3" />
+    <path d="M 260,215 Q 255,245 260,280" stroke="#9333ea" stroke-width="2" stroke-dasharray="4,3" />
+  </g>
+
+  <!-- Fashion Sparkles -->
+  <g fill="#c084fc">
+    <path d="M 120,70 Q 120,76 126,76 Q 120,76 120,82 Q 120,76 114,76 Q 120,76 120,70 Z" />
+    <path d="M 285,130 Q 285,135 290,135 Q 285,135 285,140 Q 285,135 280,135 Q 285,135 285,130 Z" />
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <linearGradient id="embOrangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8A00" />
+      <stop offset="50%" stop-color="#FF6B00" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <filter id="embOrangeShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#FF6B00" flood-opacity="0.32" />
+    </filter>
+  </defs>
+
+  <g filter="url(#embOrangeShadow)" transform="translate(13, 10)">
+    <!-- Bag Handle -->
+    <path d="M 28 22 C 28 8, 46 8, 46 22" 
+          fill="none" 
+          stroke="#FF8A00" 
+          stroke-width="6" 
+          stroke-linecap="round" />
+    
+    <!-- Bag Main Body -->
+    <path d="M 16 22 
+             L 58 22 
+             C 65 22, 70 27, 71 34
+             L 74 68 
+             C 75 75, 70 80, 63 80 
+             L 11 80 
+             C 4 80, -1 75, 0 68
+             L 3 34 
+             C 4 27, 9 22, 16 22 Z" 
+          fill="url(#embOrangeGrad)" />
+    
+    <!-- Inner Dimension Highlight -->
+    <path d="M 24 30
+             L 50 30
+             C 56 30, 59 34, 58 39
+             L 54 68
+             C 53 72, 50 74, 45 74
+             L 18 74
+             C 27 68, 31 56, 31 43
+             C 31 36, 28 32, 24 30 Z"
+          fill="#FFFFFF"
+          opacity="0.25" />
+  </g>
+</svg>

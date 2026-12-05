@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="100%" height="100%">
+  <defs>
+    <!-- Metallic Gold Gradients -->
+    <linearGradient id="goldLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3B0" />
+      <stop offset="25%" stop-color="#ECC659" />
+      <stop offset="50%" stop-color="#D49E24" />
+      <stop offset="75%" stop-color="#FCE58A" />
+      <stop offset="100%" stop-color="#AA7818" />
+    </linearGradient>
+
+    <linearGradient id="goldDark" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7A4E06" />
+      <stop offset="35%" stop-color="#B8860B" />
+      <stop offset="70%" stop-color="#ECC659" />
+      <stop offset="100%" stop-color="#5B3A03" />
+    </linearGradient>
+
+    <linearGradient id="goldBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF0" stop-opacity="0.8" />
+      <stop offset="50%" stop-color="#ECC659" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#4A2F02" stop-opacity="0.9" />
+    </linearGradient>
+
+    <!-- Chrome Silver Gradient for "BUY" -->
+    <linearGradient id="silverChrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="30%" stop-color="#F1F5F9" />
+      <stop offset="55%" stop-color="#E2E8F0" />
+      <stop offset="75%" stop-color="#94A3B8" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+
+    <!-- Gold Text Gradient for "ORA" -->
+    <linearGradient id="goldText" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3B0" />
+      <stop offset="28%" stop-color="#F5B935" />
+      <stop offset="55%" stop-color="#D99214" />
+      <stop offset="85%" stop-color="#B4710A" />
+      <stop offset="100%" stop-color="#6B3F02" />
+    </linearGradient>
+
+    <!-- Soft Drop Shadows and Glow Filters -->
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.25" />
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#FFEAA7" flood-opacity="0.4" />
+    </filter>
+
+    <filter id="letterShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.28" />
+    </filter>
+  </defs>
+
+  <!-- 1. 3D GOLD SHOPPING BAG "B" EMBLEM -->
+  <g transform="translate(18, 12)" filter="url(#goldGlow)">
+    <!-- Shopping Bag Handle Loop -->
+    <path d="M 45 42 C 45 14, 75 14, 75 42" 
+          fill="none" 
+          stroke="url(#goldLight)" 
+          stroke-width="7" 
+          stroke-linecap="round" />
+    <path d="M 45 42 C 45 16, 75 16, 75 42" 
+          fill="none" 
+          stroke="url(#goldDark)" 
+          stroke-width="3" 
+          stroke-linecap="round" 
+          opacity="0.7" />
+
+    <!-- Handle Attachment Eyelets -->
+    <circle cx="45" cy="42" r="4.5" fill="#2A1B02" stroke="url(#goldLight)" stroke-width="2" />
+    <circle cx="75" cy="42" r="4.5" fill="#2A1B02" stroke="url(#goldLight)" stroke-width="2" />
+
+    <!-- Main 3D Sculpted Body of Letter "B" / Bag Silhouette -->
+    <!-- Outer Main Shape -->
+    <path d="M 28 36
+             L 76 36
+             C 96 36, 114 48, 114 68
+             C 114 80, 105 91, 93 96
+             C 110 102, 120 115, 120 132
+             C 120 156, 98 170, 72 170
+             L 24 170
+             C 21 170, 19 167, 20 164
+             L 28 36 Z"
+          fill="url(#goldLight)" />
+
+    <!-- Deep 3D Shadow Facets & Bevel Layer -->
+    <path d="M 28 36 L 50 56 L 50 150 L 24 170 L 20 164 Z" 
+          fill="url(#goldDark)" 
+          opacity="0.85" />
+
+    <!-- Upper Inner Cutout of "B" -->
+    <path d="M 54 54 
+             L 74 54 
+             C 84 54, 91 60, 91 70 
+             C 91 80, 84 86, 74 86 
+             L 54 86 Z" 
+          fill="#0F172A" 
+          opacity="0.95" />
+    <path d="M 54 54 L 74 54 C 84 54, 91 60, 91 70 L 54 70 Z" 
+          fill="url(#goldBevel)" 
+          opacity="0.5" />
+
+    <!-- Lower Inner Cutout of "B" -->
+    <path d="M 54 102 
+             L 74 102 
+             C 86 102, 95 110, 95 122 
+             C 95 134, 86 142, 74 142 
+             L 54 142 Z" 
+          fill="#0F172A" 
+          opacity="0.95" />
+    <path d="M 54 102 L 74 102 C 86 102, 95 110, 95 122 L 54 122 Z" 
+          fill="url(#goldBevel)" 
+          opacity="0.5" />
+
+    <!-- Dynamic Curved Golden Wing Swooshes through "B" (Signature Look) -->
+    <path d="M 22 135 C 38 120, 68 88, 104 88 C 76 102, 42 128, 22 135 Z" 
+          fill="url(#goldLight)" />
+    <path d="M 20 160 C 36 142, 74 104, 114 104 C 80 122, 44 150, 20 160 Z" 
+          fill="url(#goldLight)" />
+
+    <!-- Top Highlight Specular Edge -->
+    <path d="M 28 36 L 76 36 C 96 36, 114 48, 114 68" 
+          fill="none" 
+          stroke="#FFFFFF" 
+          stroke-width="1.8" 
+          stroke-linecap="round" 
+          opacity="0.75" />
+  </g>
+
+  <!-- 2. TYPOGRAPHY: "BUYORA" -->
+  <g transform="translate(156, 128)" filter="url(#letterShadow)">
+    <!-- "BUY" in Polished Metallic Chrome Silver -->
+    <text x="0" y="0" 
+          font-family="system-ui, -apple-system, 'Montserrat', 'Helvetica Neue', sans-serif" 
+          font-size="82" 
+          font-weight="900" 
+          letter-spacing="5" 
+          fill="url(#silverChrome)">BUY</text>
+
+    <!-- "ORA" in Polished Warm Radiant Gold -->
+    <text x="216" y="0" 
+          font-family="system-ui, -apple-system, 'Montserrat', 'Helvetica Neue', sans-serif" 
+          font-size="82" 
+          font-weight="900" 
+          letter-spacing="5" 
+          fill="url(#goldText)">ORA</text>
+  </g>
+
+  <!-- 3. TAGLINE: "SHOP SMARTER. LIVE BETTER." -->
+  <g transform="translate(156, 168)">
+    <!-- Left Subtle Gold Divider Line -->
+    <line x1="2" y1="-5" x2="42" y2="-5" stroke="url(#goldText)" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+    
+    <!-- Tagline Text -->
+    <text x="52" y="0" 
+          font-family="system-ui, -apple-system, 'Segoe UI', 'Montserrat', sans-serif" 
+          font-size="14.5" 
+          font-weight="700" 
+          letter-spacing="5.5" 
+          fill="#B8860B" 
+          opacity="0.95">SHOP SMARTER. LIVE BETTER.</text>
+
+    <!-- Right Subtle Gold Divider Line -->
+    <line x1="378" y1="-5" x2="418" y2="-5" stroke="url(#goldText)" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+  </g>
+</svg>

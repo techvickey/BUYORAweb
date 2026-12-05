@@ -1,0 +1,82 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Manage Customer Reviews | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Customer Reviews & Feedback</h1>
+    <p class="admin-page-subtitle">Moderate submitted product ratings, testimonials, and customer feedback.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">All Reviews ({{ reviews.count }})</h2>
+  </div>
+  <div class="admin-table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Rating</th>
+          <th>Review Comment</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Approval</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rev in reviews %}
+          <tr>
+            <td>
+              <div style="font-weight: 600; color: var(--admin-text-main);">{{ rev.product.name }}</div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ rev.product.category.name }}</div>
+            </td>
+            <td>
+              <span style="color: #f59e0b; font-weight: 700; font-size: 1rem;">
+                ★ {{ rev.rating }}/5
+              </span>
+            </td>
+            <td style="max-width: 320px;">
+              <p style="font-size: 0.875rem; color: var(--admin-text-main);">"{{ rev.comment }}"</p>
+            </td>
+            <td>
+              <div style="font-weight: 600;">{{ rev.user.get_full_name|default:rev.user.username }}</div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ rev.user.email }}</div>
+            </td>
+            <td style="font-size: 0.8125rem; color: var(--admin-text-muted);">
+              {{ rev.created_at|date:"d M Y" }}
+            </td>
+            <td>
+              {% if rev.is_approved %}
+                <span class="admin-badge success">Approved</span>
+              {% else %}
+                <span class="admin-badge warning">Pending</span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <form action="{% url 'admin_toggle_review' rev.id %}" method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="admin-btn-action" style="font-size: 0.75rem;">
+                  {% if rev.is_approved %}Hide{% else %}Approve{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+              No reviews submitted yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

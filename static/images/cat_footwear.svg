@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgFoot" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#EBF1F6" />
+      <stop offset="100%" stop-color="#D6E2ED" />
+    </radialGradient>
+    <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE58A" />
+      <stop offset="40%" stop-color="#C9A45C" />
+      <stop offset="100%" stop-color="#8A6517" />
+    </linearGradient>
+    <filter id="dropShF" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#182B3A" flood-opacity="0.2" />
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" rx="16" fill="url(#bgFoot)" />
+  <ellipse cx="105" cy="205" rx="80" ry="10" fill="#000000" opacity="0.15" />
+  <!-- Luxury White & Gold Minimalist Sneakers -->
+  <g transform="translate(25, 45)" filter="url(#dropShF)">
+    <!-- Back shoe -->
+    <g transform="translate(20, -18) scale(0.92)" opacity="0.85">
+      <path d="M 20 110 C 25 70, 60 55, 90 65 L 125 90 C 145 95, 175 115, 185 135 L 180 148 L 10 148 Z" fill="#E5E9EE" />
+      <path d="M 90 65 C 105 75, 115 88, 125 110" stroke="url(#goldTrim)" stroke-width="4" stroke-linecap="round" fill="none" />
+      <rect x="8" y="145" width="178" height="18" rx="6" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1" />
+    </g>
+    <!-- Front shoe -->
+    <!-- Upper -->
+    <path d="M 15 110 C 20 65, 60 50, 95 60 L 132 88 C 155 94, 188 116, 198 138 L 195 152 L 5 152 Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" />
+    <!-- Gold Metallic Swoosh / Curve -->
+    <path d="M 40 118 Q 85 80, 140 98 Q 115 125, 65 128 Z" fill="url(#goldTrim)" />
+    <path d="M 95 60 L 105 65 M 102 70 L 112 75 M 110 80 L 120 85 M 118 90 L 128 95" stroke="#C9A45C" stroke-width="2.5" stroke-linecap="round" />
+    <!-- Heel Gold Collar -->
+    <path d="M 18 105 Q 30 75, 55 68 L 52 82 Q 35 88, 25 110 Z" fill="url(#goldTrim)" />
+    <!-- Thick Rubber Sole with Tread Texture -->
+    <rect x="3" y="148" width="198" height="20" rx="7" fill="#FAFAF9" stroke="#E2E8F0" stroke-width="1.5" />
+    <line x1="20" y1="168" x2="180" y2="168" stroke="#D1D5DB" stroke-width="2" stroke-dasharray="6 4" />
+  </g>
+</svg>

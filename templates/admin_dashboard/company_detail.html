@@ -1,0 +1,239 @@
+{% extends "admin_dashboard/owner_base.html" %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}{{ company.name }} &bull; Company Details | BUYORA Admin{% endblock %}
+
+{% block content %}
+<div class="admin-main-inner" style="padding: 1.75rem 2rem; max-width: 1440px; margin: 0 auto; width: 100%;">
+  
+  <!-- Breadcrumb -->
+  <div style="font-size: 0.8125rem; color: #64748B; margin-bottom: 0.5rem;">
+    <a href="{% url 'website_admin_dashboard' %}" style="color: #64748B; text-decoration: none;">Platform Admin</a> &rsaquo; 
+    <a href="{% url 'website_admin_companies' %}" style="color: #64748B; text-decoration: none;">Registered Companies</a> &rsaquo; 
+    <span style="color: #0F172A; font-weight: 600;">{{ company.name }}</span>
+  </div>
+
+  <!-- Messages Alert -->
+  {% if messages %}
+    <div style="margin-bottom: 1.25rem;">
+      {% for message in messages %}
+        <div style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Header Banner Card -->
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
+      <!-- Logo Box -->
+      <div style="width: 64px; height: 64px; border-radius: 12px; background: #FFF1E6; border: 1px solid #FFE0CC; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; color: #FF6B00; flex-shrink: 0;">
+        {{ company.name|slice:":1"|upper }}
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+          <h1 style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em;">{{ company.name }}</h1>
+          <!-- Status Badge -->
+          {% if company.status == 'Active' %}
+            <span style="background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">Active</span>
+          {% elif company.status == 'Pending' %}
+            <span style="background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">Pending Approval</span>
+          {% elif company.status == 'Suspended' %}
+            <span style="background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">Suspended</span>
+          {% else %}
+            <span style="background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">{{ company.status }}</span>
+          {% endif %}
+        </div>
+        <div style="display: flex; gap: 1rem; font-size: 0.8125rem; color: #64748B; flex-wrap: wrap;">
+          <span>Company ID: <strong>#{{ company.id }}</strong></span>
+          <span>&bull;</span>
+          <span>Seller ID: <strong style="color: #FF6B00;">{{ company.seller_id }}</strong></span>
+          <span>&bull;</span>
+          <span>Registered: <strong>{{ company.created_at|date:"d M Y" }}</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Administrative Action Buttons -->
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <form action="{% url 'website_admin_company_update_status' company.id %}" method="POST" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        {% csrf_token %}
+        {% if company.status == 'Pending' %}
+          <button type="submit" name="action" value="Approve" style="background: #059669; color: #fff; border: none; padding: 0.55rem 1.1rem; border-radius: 6px; font-weight: 700; font-size: 0.8125rem; cursor: pointer; box-shadow: 0 2px 6px rgba(5,150,105,0.3);">
+            ✓ Approve Company
+          </button>
+          <button type="submit" name="action" value="Reject" style="background: #DC2626; color: #fff; border: none; padding: 0.55rem 1.1rem; border-radius: 6px; font-weight: 700; font-size: 0.8125rem; cursor: pointer; box-shadow: 0 2px 6px rgba(220,38,38,0.3);">
+            ✕ Reject Application
+          </button>
+        {% elif company.status == 'Active' %}
+          <button type="submit" name="action" value="Deactivate" style="background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; padding: 0.55rem 1rem; border-radius: 6px; font-weight: 700; font-size: 0.8125rem; cursor: pointer;">
+            Deactivate Company
+          </button>
+          <button type="submit" name="action" value="Suspend" style="background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 0.55rem 1rem; border-radius: 6px; font-weight: 700; font-size: 0.8125rem; cursor: pointer;">
+            Suspend Company
+          </button>
+        {% elif company.status == 'Inactive' or company.status == 'Suspended' %}
+          <button type="submit" name="action" value="Activate" style="background: #059669; color: #fff; border: none; padding: 0.55rem 1.1rem; border-radius: 6px; font-weight: 700; font-size: 0.8125rem; cursor: pointer; box-shadow: 0 2px 6px rgba(5,150,105,0.3);">
+            ✓ Re-Activate Company
+          </button>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  <!-- Rejection Reason Warning (If Present) -->
+  {% if company.rejection_reason %}
+    <div style="background: #FEF2F2; border: 1px solid #F87171; border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1.5rem; font-size: 0.8125rem; color: #991B1B;">
+      <strong>Administrative Status Note:</strong> {{ company.rejection_reason }}
+    </div>
+  {% endif %}
+
+  <!-- 4 Stat Summary Cards for This Company -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.75rem;">
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.15rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <span style="font-size: 0.75rem; color: #64748B; font-weight: 700; text-transform: uppercase;">Total Products</span>
+      <div style="font-size: 1.75rem; font-weight: 800; color: #0F172A; margin-top: 0.35rem;">
+        {{ company.products.count }}
+      </div>
+      <span style="font-size: 0.75rem; color: #059669; font-weight: 700;">{{ company.active_products_count }} Active on Store</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.15rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <span style="font-size: 0.75rem; color: #64748B; font-weight: 700; text-transform: uppercase;">Out of Stock</span>
+      <div style="font-size: 1.75rem; font-weight: 800; color: #0F172A; margin-top: 0.35rem;">
+        {{ company.out_of_stock_count }}
+      </div>
+      <span style="font-size: 0.75rem; color: #DC2626; font-weight: 600;">Requires replenishment</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.15rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <span style="font-size: 0.75rem; color: #64748B; font-weight: 700; text-transform: uppercase;">Total Orders</span>
+      <div style="font-size: 1.75rem; font-weight: 800; color: #FF6B00; margin-top: 0.35rem;">
+        {{ company.total_orders_count }}
+      </div>
+      <span style="font-size: 0.75rem; color: #64748B; font-weight: 500;">Orders fulfilled</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.15rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+      <span style="font-size: 0.75rem; color: #64748B; font-weight: 700; text-transform: uppercase;">Total Company Sales</span>
+      <div style="font-size: 1.75rem; font-weight: 800; color: #059669; margin-top: 0.35rem;">
+        {{ company.total_sales_amount|inr }}
+      </div>
+      <span style="font-size: 0.75rem; color: #64748B;">Gross volume</span>
+    </div>
+  </div>
+
+  <!-- Detailed Company Profile Grid -->
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+    <h2 style="font-size: 1.125rem; font-weight: 800; color: #0F172A; margin: 0 0 1rem 0; border-bottom: 1px solid #E2E8F0; padding-bottom: 0.75rem; letter-spacing: -0.01em;">
+      Company &amp; Seller Profile Details
+    </h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; font-size: 0.875rem;">
+      <div>
+        <span style="color: #64748B; display: block; font-size: 0.75rem; margin-bottom: 2px;">Owner / Company Admin:</span>
+        <strong style="color: #0F172A; font-size: 0.9375rem;">{{ company.owner_name }}</strong>
+      </div>
+
+      <div>
+        <span style="color: #64748B; display: block; font-size: 0.75rem; margin-bottom: 2px;">Official Email:</span>
+        <strong style="color: #0F172A;">{{ company.email }}</strong>
+      </div>
+
+      <div>
+        <span style="color: #64748B; display: block; font-size: 0.75rem; margin-bottom: 2px;">Contact Phone:</span>
+        <strong style="color: #0F172A;">{{ company.phone|default:"Not specified" }}</strong>
+      </div>
+
+      <div>
+        <span style="color: #64748B; display: block; font-size: 0.75rem; margin-bottom: 2px;">Seller ID:</span>
+        <code style="background: #FFF1E6; color: #FF6B00; font-weight: 700; padding: 2px 6px; border-radius: 4px; border: 1px solid #FFE0CC;">{{ company.seller_id }}</code>
+      </div>
+
+      <div style="grid-column: 1 / -1;">
+        <span style="color: #64748B; display: block; font-size: 0.75rem; margin-bottom: 2px;">Registered Business Address:</span>
+        <div style="color: #1E293B; line-height: 1.5;">{{ company.address|default:"No address registered" }}</div>
+      </div>
+
+      <div style="grid-column: 1 / -1;">
+        <span style="color: #64748B; display: block; font-size: 0.75rem; margin-bottom: 2px;">Company Description:</span>
+        <div style="color: #334155; line-height: 1.5; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.85rem;">
+          {{ company.description|default:"No company description provided." }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Sold by This Company -->
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+    <div style="padding: 1.15rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="font-size: 1.125rem; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.01em;">
+        Products Catalog for {{ company.name }} ({{ products.count }})
+      </h2>
+      <span style="font-size: 0.8125rem; color: #64748B;">
+        Exclusive products listed by this seller
+      </span>
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem;">
+        <thead>
+          <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #64748B; font-size: 0.8125rem; text-transform: uppercase; font-weight: 700;">
+            <th style="padding: 0.75rem 1rem;">Product</th>
+            <th style="padding: 0.75rem 1rem;">Category</th>
+            <th style="padding: 0.75rem 1rem;">Price</th>
+            <th style="padding: 0.75rem 1rem;">Stock</th>
+            <th style="padding: 0.75rem 1rem;">Status</th>
+            <th style="padding: 0.75rem 1rem; text-align: right;">Storefront Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr style="border-bottom: 1px solid #F1F5F9;">
+              <td style="padding: 0.75rem 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <img src="{{ p.get_image_url }}" alt="{{ p.name }}" style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid #E2E8F0;">
+                  <div>
+                    <div style="font-weight: 700; color: #0F172A;">{{ p.name }}</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">SKU: {{ p.sku }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="padding: 0.75rem 1rem; color: #334155;">{{ p.category.name }}</td>
+              <td style="padding: 0.75rem 1rem; font-weight: 700; color: #0F172A;">{{ p.effective_price|inr }}</td>
+              <td style="padding: 0.75rem 1rem;">
+                {% if p.stock_quantity > 0 %}
+                  <span style="color: #059669; font-weight: 700;">{{ p.stock_quantity }} in stock</span>
+                {% else %}
+                  <span style="color: #DC2626; font-weight: 700;">Out of Stock</span>
+                {% endif %}
+              </td>
+              <td style="padding: 0.75rem 1rem;">
+                {% if p.is_active and company.status == 'Active' %}
+                  <span style="background: #ECFDF5; color: #047857; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">Live</span>
+                {% else %}
+                  <span style="background: #F1F5F9; color: #64748B; padding: 2px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">Hidden</span>
+                {% endif %}
+              </td>
+              <td style="padding: 0.75rem 1rem; text-align: right;">
+                <a href="{% url 'product_detail' p.slug %}" target="_blank" style="color: #FF6B00; font-weight: 700; text-decoration: none; font-size: 0.8125rem;">
+                  View on Site &rarr;
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="padding: 2.5rem; text-align: center; color: #64748B;">
+                This company has not added any products yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends "seller_dashboard/base.html" %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}My Company Products &bull; {{ company.name }} Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-pad">
+  
+  <!-- Breadcrumb & Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="font-size: 0.8125rem; color: #64748B; margin-bottom: 0.35rem;">
+        <a href="{% url 'seller_dashboard' %}" style="color: #64748B; text-decoration: none;">Seller Dashboard</a> &rsaquo; 
+        <span style="color: #0F172A; font-weight: 500;">Product Management</span>
+      </div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0F172A; margin: 0;">
+        {{ company.name }} Products Catalog
+      </h1>
+      <p style="font-size: 0.875rem; color: #64748B; margin: 0.25rem 0 0 0;">
+        Only products belonging to your company are listed here. You cannot view or modify items from other sellers.
+      </p>
+    </div>
+
+    <div>
+      <a href="{% url 'seller_add_product' %}" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #059669; color: #FFFFFF; padding: 0.6rem 1.15rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; text-decoration: none;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add New Product</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Messages Alert -->
+  {% if messages %}
+    <div style="margin-bottom: 1.25rem;">
+      {% for message in messages %}
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.875rem;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Filter & Search Toolbar -->
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'seller_products' %}" 
+         style="padding: 0.4rem 0.85rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; text-decoration: none; {% if not status_filter %}background: #064E3B; color: #FFFFFF;{% else %}background: #F1F5F9; color: #475569;{% endif %}">
+        All Items
+      </a>
+      <a href="{% url 'seller_products' %}?status=Active" 
+         style="padding: 0.4rem 0.85rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; text-decoration: none; {% if status_filter == 'Active' %}background: #059669; color: #FFFFFF;{% else %}background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;{% endif %}">
+        Active on Store
+      </a>
+      <a href="{% url 'seller_products' %}?status=Inactive" 
+         style="padding: 0.4rem 0.85rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; text-decoration: none; {% if status_filter == 'Inactive' %}background: #475569; color: #FFFFFF;{% else %}background: #F1F5F9; color: #475569;{% endif %}">
+        Inactive / Draft
+      </a>
+    </div>
+
+    <form method="GET" action="{% url 'seller_products' %}" style="display: flex; gap: 0.5rem; align-items: center; max-width: 320px; width: 100%;">
+      {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+      <div style="position: relative; width: 100%;">
+        <input 
+          type="text" 
+          name="q" 
+          value="{{ search_q }}" 
+          placeholder="Search products, SKU..." 
+          style="width: 100%; font-size: 0.8125rem; padding: 0.45rem 0.75rem 0.45rem 2rem; border: 1px solid #CBD5E1; border-radius: 6px; outline: none; background: #F8FAFC; box-sizing: border-box;"
+        >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" style="position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%);">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <button type="submit" style="background: #059669; color: #FFFFFF; border: none; padding: 0.45rem 0.85rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; cursor: pointer;">
+        Search
+      </button>
+    </form>
+  </div>
+
+  <!-- Products Table -->
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem;">
+        <thead>
+          <tr style="background: #F8FAFC; border-bottom: 2px solid #E2E8F0; color: #475569; font-weight: 600; font-size: 0.8125rem; text-transform: uppercase;">
+            <th style="padding: 0.85rem 1.25rem;">Product</th>
+            <th style="padding: 0.85rem 1.25rem;">Category</th>
+            <th style="padding: 0.85rem 1.25rem;">Price</th>
+            <th style="padding: 0.85rem 1.25rem;">Stock Quantity</th>
+            <th style="padding: 0.85rem 1.25rem;">Status</th>
+            <th style="padding: 0.85rem 1.25rem; text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+              
+              <!-- Product Image & Name -->
+              <td style="padding: 1rem 1.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.85rem;">
+                  <img src="{{ p.get_image_url }}" alt="{{ p.name }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #E2E8F0; flex-shrink: 0;">
+                  <div>
+                    <a href="{% url 'seller_edit_product' p.id %}" style="font-weight: 600; color: #0F172A; text-decoration: none;">
+                      {{ p.name }}
+                    </a>
+                    <div style="font-size: 0.75rem; color: #64748B;">
+                      SKU: <code>{{ p.sku }}</code> &bull; Brand: <strong>{{ p.brand }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Category -->
+              <td style="padding: 1rem 1.25rem; color: #334155;">
+                {{ p.category.name }}
+              </td>
+
+              <!-- Price -->
+              <td style="padding: 1rem 1.25rem;">
+                <div style="font-weight: 700; color: #0F172A;">{{ p.effective_price|inr }}</div>
+                {% if p.discount_price and p.discount_price < p.price %}
+                  <div style="font-size: 0.75rem; color: #94A3B8; text-decoration: line-through;">{{ p.price|inr }}</div>
+                {% endif %}
+              </td>
+
+              <!-- Stock Management Inline Form -->
+              <td style="padding: 1rem 1.25rem;">
+                <form action="{% url 'seller_stock_update' p.id %}" method="POST" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                  {% csrf_token %}
+                  <input 
+                    type="number" 
+                    name="stock_quantity" 
+                    value="{{ p.stock_quantity }}" 
+                    min="0" 
+                    style="width: 60px; font-size: 0.8125rem; padding: 0.25rem 0.4rem; border: 1px solid #CBD5E1; border-radius: 4px; text-align: center;"
+                  >
+                  <button type="submit" title="Update Stock" style="background: #E2E8F0; color: #1E293B; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                    Save
+                  </button>
+                </form>
+                {% if p.stock_quantity == 0 %}
+                  <div style="font-size: 0.6875rem; color: #DC2626; font-weight: 700; margin-top: 2px;">OUT OF STOCK</div>
+                {% endif %}
+              </td>
+
+              <!-- Status -->
+              <td style="padding: 1rem 1.25rem;">
+                {% if p.is_active and p.stock_quantity > 0 %}
+                  <span style="background: #ECFDF5; color: #047857; padding: 3px 8px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem;">Active</span>
+                {% elif p.stock_quantity <= 0 %}
+                  <span style="background: #FEE2E2; color: #B91C1C; padding: 3px 8px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem;">Out of Stock</span>
+                {% else %}
+                  <span style="background: #F1F5F9; color: #64748B; padding: 3px 8px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem;">Inactive</span>
+                {% endif %}
+              </td>
+
+              <!-- Actions -->
+              <td style="padding: 1rem 1.25rem; text-align: right;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                  <a href="{% url 'seller_edit_product' p.id %}" style="background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; text-decoration: none;">
+                    Edit
+                  </a>
+                  <a href="{% url 'seller_delete_product' p.id %}" onclick="return confirm('Are you sure you want to delete \'{{ p.name }}\'?');" style="background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; text-decoration: none;">
+                    Delete
+                  </a>
+                </div>
+              </td>
+
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="padding: 3rem; text-align: center; color: #64748B;">
+                <div style="font-size: 1rem; font-weight: 600; color: #0F172A; margin-bottom: 0.5rem;">No products found in {{ company.name }} catalog</div>
+                <div>Get started by adding your first product.</div>
+                <a href="{% url 'seller_add_product' %}" style="display: inline-block; margin-top: 1rem; background: #059669; color: #fff; padding: 0.55rem 1.25rem; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: 0.875rem;">
+                  + Add Product
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

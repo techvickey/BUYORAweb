@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <g fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(250, 240)">
+    <rect x="0" y="0" width="100" height="100" rx="16" stroke="#cbd5e1" fill="#ffffff" stroke-width="3"/>
+    <circle cx="35" cy="35" r="10" stroke="#94a3b8"/>
+    <path d="M15 85 L45 50 L65 70 L75 60 L85 85" stroke="#94a3b8" fill="#f8fafc"/>
+  </g>
+  <text x="300" y="380" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600" fill="#64748b" text-anchor="middle">NEXORA PRODUCT</text>
+</svg>

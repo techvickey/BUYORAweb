@@ -1,0 +1,247 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Admin Profile | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Admin Profile</h1>
+    <p class="admin-page-subtitle">Administrator account identity, role credentials, system security, and session controls.</p>
+  </div>
+  <div style="display: flex; gap: 0.75rem;">
+    <a href="{% url 'admin_dashboard' %}" class="btn-admin-outline">
+      &larr; Back to Dashboard
+    </a>
+    <a href="{% url 'logout' %}" class="btn-admin-outline btn-admin-danger" id="adminProfileLogoutBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      <span>Logout</span>
+    </a>
+  </div>
+</div>
+
+<!-- Main Admin Identity Card -->
+<div class="admin-card" style="max-width: 900px; margin-bottom: 1.5rem;" id="adminOverviewCard">
+  <div class="admin-card-body" style="padding: 1.75rem;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem;">
+      <div style="display: flex; align-items: center; gap: 1.25rem;">
+        <div class="admin-avatar" style="width: 64px; height: 64px; font-size: 1.625rem; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);">
+          {{ admin_name|slice:":1"|upper|default:"A" }}
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.25rem;">
+            <h2 style="font-size: 1.375rem; font-weight: 700; color: var(--admin-text-main); margin: 0;">{{ admin_name }}</h2>
+            <span class="admin-badge success" style="font-size: 0.75rem;">Account Status: {{ account_status }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.875rem; color: var(--admin-text-muted);">
+            <span style="font-weight: 600; color: var(--admin-text-main);">Email:</span>
+            <span style="font-family: monospace; font-weight: 600; color: var(--admin-primary);">{{ admin_email }}</span>
+            <span>&bull;</span>
+            <span style="font-weight: 600; color: var(--admin-text-main);">Role:</span>
+            <span class="admin-badge info" style="font-size: 0.6875rem;">{{ admin_role }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem;">
+        <button type="button" class="btn-admin-primary" id="toggleEditProfileBtn" onclick="document.getElementById('editProfileCard').scrollIntoView({behavior: 'smooth'}); document.getElementById('firstNameInput').focus();">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>Edit Profile</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Account Details & Specifications -->
+<div class="admin-card" style="max-width: 900px; margin-bottom: 1.5rem;">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Administrative Credentials</h2>
+    <span class="admin-badge info">Privileged Access</span>
+  </div>
+  <div class="admin-card-body">
+    <div class="admin-form-row">
+      <div class="admin-form-group">
+        <label class="admin-form-label">Name</label>
+        <input type="text" class="admin-form-control" value="{{ admin_name }}" readonly style="background: #f8fafc; font-weight: 600;">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Email Address</label>
+        <input type="text" class="admin-form-control" value="{{ admin_email }}" readonly style="background: #f8fafc; font-family: monospace; font-weight: 700; color: var(--admin-primary);">
+      </div>
+    </div>
+
+    <div class="admin-form-row">
+      <div class="admin-form-group">
+        <label class="admin-form-label">Role</label>
+        <input type="text" class="admin-form-control" value="Administrator (Store Superuser)" readonly style="background: #f8fafc; font-weight: 600;">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Account Status</label>
+        <div style="display: flex; align-items: center; gap: 0.5rem; height: 42px;">
+          <span class="admin-badge success" style="font-size: 0.8125rem; padding: 0.4rem 0.85rem;">Active &bull; Fully Verified</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-form-row">
+      <div class="admin-form-group">
+        <label class="admin-form-label">Session Last Authenticated</label>
+        <input type="text" class="admin-form-control" value="{{ last_login|date:'F d, Y - H:i:s' }}" readonly style="background: #f8fafc; font-size: 0.8125rem;">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Admin System Scope</label>
+        <input type="text" class="admin-form-control" value="Full Catalog, Inventory, Orders, Analytics, Management" readonly style="background: #f8fafc; font-size: 0.8125rem;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Form Card -->
+<div class="admin-card" style="max-width: 900px; margin-bottom: 1.5rem;" id="editProfileCard">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Edit Profile Option</h2>
+    <span class="admin-badge warning">Update Details</span>
+  </div>
+  <div class="admin-card-body">
+    <form action="{% url 'admin_profile' %}" method="POST" id="adminEditProfileForm">
+      {% csrf_token %}
+
+      <div class="admin-form-row">
+        <div class="admin-form-group">
+          <label class="admin-form-label">First Name *</label>
+          <input type="text" name="first_name" id="firstNameInput" class="admin-form-control" value="{{ admin_user.first_name|default:'Admin' }}" required>
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Last Name</label>
+          <input type="text" name="last_name" class="admin-form-control" value="{{ admin_user.last_name|default:'' }}" placeholder="e.g. Executive">
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <div class="admin-form-group">
+          <label class="admin-form-label">Phone Number</label>
+          <input type="text" name="phone" class="admin-form-control" value="{{ profile.phone|default:'' }}" placeholder="e.g. +91 98765 43210">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Registered Admin Email (Fixed Security Policy)</label>
+          <input type="email" class="admin-form-control" value="{{ admin_email }}" readonly disabled style="background: #f1f5f9; color: var(--admin-text-muted); cursor: not-allowed;">
+          <p style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.35rem;">
+            The admin email is tied to system authentication security and OTP routing.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+        <button type="submit" class="btn-admin-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Save Profile Changes</span>
+        </button>
+        <button type="reset" class="btn-admin-outline">Reset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Security & OTP Information Card -->
+<div class="admin-card" style="max-width: 900px; margin-bottom: 1.5rem;">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Security / OTP Information</h2>
+    <span class="admin-badge success">Enforced</span>
+  </div>
+  <div class="admin-card-body">
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <div style="display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--admin-border-light);">
+        <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(34, 197, 94, 0.12); color: #16a34a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight: 600; color: var(--admin-text-main); margin-bottom: 0.25rem; font-size: 0.9375rem;">
+            Two-Factor Email OTP Authentication
+          </div>
+          <div style="font-size: 0.8125rem; color: var(--admin-text-muted); line-height: 1.5;">
+            Every administrator sign-in requires entering a secure 6-digit verification code sent to <strong>{{ admin_email }}</strong>. Unverified sessions cannot access any admin route.
+          </div>
+          <div style="margin-top: 0.5rem; display: flex; gap: 1.5rem; font-size: 0.75rem; color: var(--admin-text-muted);">
+            <span>&bull; Code Validity: <strong>10 minutes</strong></span>
+            <span>&bull; Cooldown Duration: <strong>60 seconds</strong></span>
+            <span>&bull; Max Failed Attempts: <strong>5 attempts</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--admin-border-light);">
+        <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(59, 130, 246, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight: 600; color: var(--admin-text-main); margin-bottom: 0.25rem; font-size: 0.9375rem;">
+            Role-Based Authorization & Session Guard
+          </div>
+          <div style="font-size: 0.8125rem; color: var(--admin-text-muted); line-height: 1.5;">
+            The system applies strict server-side role validation on every view. If non-admin users attempt to access <code>/admin-dashboard/*</code> or <code>/admin-panel/*</code>, access is denied with an immediate HTTP 403 Forbidden.
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: flex-start; gap: 1rem;">
+        <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(234, 179, 8, 0.12); color: #ca8a04; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight: 600; color: var(--admin-text-main); margin-bottom: 0.25rem; font-size: 0.9375rem;">
+            CSRF & Session Fixation Protection
+          </div>
+          <div style="font-size: 0.8125rem; color: var(--admin-text-muted); line-height: 1.5;">
+            All administrative operations (product creation, modification, and deletion) are protected with cryptographic CSRF tokens. Sessions are cycled upon authentication.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Session Termination / Logout Option -->
+<div class="admin-card" style="max-width: 900px; border-color: rgba(239, 68, 68, 0.3);">
+  <div class="admin-card-header" style="background: rgba(239, 68, 68, 0.04);">
+    <h2 class="admin-card-title" style="color: var(--admin-danger);">Administrator Session Controls</h2>
+    <span class="admin-badge danger">Logout Option</span>
+  </div>
+  <div class="admin-card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="font-weight: 600; color: var(--admin-text-main); font-size: 0.9375rem;">Sign Out of Admin Console</div>
+      <div style="font-size: 0.8125rem; color: var(--admin-text-muted); margin-top: 0.2rem;">
+        Terminate current administrative session and clear cached credentials from this browser.
+      </div>
+    </div>
+    <a href="{% url 'logout' %}" class="btn-admin-danger" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; padding: 0.6rem 1.25rem;" id="adminLogoutConfirmBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      <span>Logout Administrator</span>
+    </a>
+  </div>
+</div>
+
+{% endblock %}

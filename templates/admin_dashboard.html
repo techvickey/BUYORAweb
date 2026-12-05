@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Store Admin Dashboard | BUYORA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Admin Header -->
+  <div class="admin-header-strip">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.25rem;">
+        <h1 style="font-size: 2rem; font-weight: 800; color: var(--primary);">Store Management Dashboard</h1>
+        <span class="admin-badge">Admin Mode</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9375rem;">
+        Real-time store metrics, low stock monitoring, and order fulfillment status
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+      <a href="/admin/" target="_blank" class="btn btn-outline btn-sm" id="django-admin-link">
+        Django Admin Panel &nearr;
+      </a>
+      <a href="{% url 'product_list' %}" class="btn btn-primary btn-sm">
+        View Live Storefront &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- 1. Key Metrics Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon green">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <h4>Total Revenue</h4>
+        <div class="metric-number">{{ total_revenue|inr }}</div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon blue">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <h4>Total Orders</h4>
+        <div class="metric-number">{{ total_orders }}</div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon purple">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <h4>Registered Users</h4>
+        <div class="metric-number">{{ total_users }}</div>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-icon amber">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </div>
+      <div class="metric-data">
+        <h4>Active Products</h4>
+        <div class="metric-number">{{ total_products }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Low Stock Warning System (STOCK < 5) -->
+  {% if low_stock_count > 0 %}
+    <section class="low-stock-banner" aria-label="Low Stock Warning">
+      <div class="low-stock-header">
+        <div class="low-stock-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Inventory Alert: {{ low_stock_count }} Product{{ low_stock_count|pluralize }} Running Low on Stock</span>
+        </div>
+        <span class="low-stock-badge">Action Required (&lt; 5 Units)</span>
+      </div>
+
+      <div class="admin-table-wrap" style="background: #fff; border-radius: var(--radius-md); border: 1px solid #fde68a; overflow: hidden;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th>Current Price</th>
+              <th>Remaining Stock</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lp in low_stock_products %}
+              <tr>
+                <td style="font-weight: 600;">
+                  <a href="{% url 'product_detail' lp.slug %}" style="color: var(--primary);">{{ lp.name }}</a>
+                </td>
+                <td>{{ lp.category.name }}</td>
+                <td>{{ lp.effective_price|inr }}</td>
+                <td>
+                  <span style="font-weight: 800; color: #b91c1c; font-size: 1rem;">
+                    {{ lp.stock_quantity }} unit{{ lp.stock_quantity|pluralize }} left
+                  </span>
+                </td>
+                <td>
+                  {% if lp.stock_quantity == 0 %}
+                    <span class="status-pill status-cancelled">Out of Stock</span>
+                  {% else %}
+                    <span class="status-pill status-pending">Critical Stock</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="/admin/store/product/{{ lp.id }}/change/" target="_blank" class="btn btn-outline btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+                    Restock in Admin &nearr;
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- 3. Sales Analytics 7-Day Pure HTML5 Canvas Chart -->
+  <section class="chart-card" aria-label="Sales Graph">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--primary);">7-Day Revenue Trends</h3>
+        <p style="font-size: 0.8125rem; color: var(--text-muted);">Daily sales volume computed directly from fulfilled orders</p>
+      </div>
+      <span style="font-size: 0.75rem; background-color: var(--bg-subtle); padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); font-weight: 600;">
+        Pure HTML5 Canvas 2D
+      </span>
+    </div>
+
+    <div class="chart-canvas-wrap">
+      <canvas 
+        id="salesCanvasChart" 
+        data-labels='{{ sales_labels|safe|escapejs }}' 
+        data-values='{{ sales_values|safe|escapejs }}'
+      ></canvas>
+    </div>
+  </section>
+
+  <!-- 4. Recent Customer Orders Management Table -->
+  <section style="background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 4rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <div>
+        <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--primary);">Recent Customer Orders</h3>
+        <p style="font-size: 0.8125rem; color: var(--text-muted);">Manage order statuses, delivery progress, and customer contact</p>
+      </div>
+      <a href="/admin/store/order/" target="_blank" class="btn btn-outline btn-sm">
+        Full Orders Log &nearr;
+      </a>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Placed On</th>
+            <th>Total Amount</th>
+            <th>Payment</th>
+            <th>Current Status</th>
+            <th>Update Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+            <tr>
+              <td>
+                <a href="{% url 'order_detail' order.order_id %}" style="font-weight: 700; color: var(--accent);">
+                  #{{ order.order_id }}
+                </a>
+              </td>
+              <td>
+                <div style="font-weight: 600;">{{ order.customer_name }}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ order.email }}</div>
+              </td>
+              <td>{{ order.created_at|date:"M j, g:i a" }}</td>
+              <td style="font-weight: 700;">{{ order.total_amount|inr }}</td>
+              <td>
+                <span style="font-size: 0.8125rem; font-weight: 600; color: #047857;">{{ order.payment_method }}</span>
+              </td>
+              <td>
+                <span class="status-pill status-{{ order.order_status|lower }}">
+                  {{ order.order_status }}
+                </span>
+              </td>
+              <td>
+                <form action="{% url 'admin_update_order_status' order.order_id %}" method="POST" style="display: flex; gap: 0.35rem; align-items: center;">
+                  {% csrf_token %}
+                  <select name="order_status" class="form-select" style="padding: 0.25rem 0.5rem; font-size: 0.8125rem; width: auto;">
+                    {% for val, label in status_choices %}
+                      <option value="{{ val }}" {% if order.order_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-outline btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">
+                    Save
+                  </button>
+                </form>
+              </td>
+              <td>
+                <a href="{% url 'order_detail' order.order_id %}" class="btn btn-outline btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+                  Inspect
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No orders registered in the system yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const canvas = document.getElementById('salesCanvasChart');
+  if (!canvas) return;
+
+  function renderChart() {
+    const ctx = canvas.getContext('2d');
+    const rawLabels = canvas.dataset.labels ? JSON.parse(canvas.dataset.labels) : [];
+    const rawValues = canvas.dataset.values ? JSON.parse(canvas.dataset.values) : [];
+
+    if (rawLabels.length === 0 || rawValues.length === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = (rect.height || 260) * dpr;
+    ctx.scale(dpr, dpr);
+
+    const width = rect.width;
+    const height = rect.height || 260;
+    const padding = { top: 30, right: 30, bottom: 40, left: 75 };
+
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = height - padding.top - padding.bottom;
+
+    const maxVal = Math.max(...rawValues, 1000) * 1.2;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Grid lines & Y labels in INR
+    const gridSteps = 4;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+
+    for (let i = 0; i <= gridSteps; i++) {
+      const yVal = (maxVal / gridSteps) * i;
+      const y = padding.top + chartHeight - (i / gridSteps) * chartHeight;
+
+      ctx.beginPath();
+      ctx.moveTo(padding.left, y);
+      ctx.lineTo(width - padding.right, y);
+      ctx.stroke();
+
+      ctx.fillText('₹' + Math.round(yVal).toLocaleString('en-IN'), padding.left - 8, y + 4);
+    }
+
+    // Coordinates
+    const points = rawValues.map((val, idx) => {
+      const x = padding.left + (idx / Math.max(rawValues.length - 1, 1)) * chartWidth;
+      const y = padding.top + chartHeight - (val / maxVal) * chartHeight;
+      return { x, y, val, label: rawLabels[idx] };
+    });
+
+    // Gradient fill
+    const gradient = ctx.createLinearGradient(0, padding.top, 0, padding.top + chartHeight);
+    gradient.addColorStop(0, 'rgba(37, 99, 235, 0.2)');
+    gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, padding.top + chartHeight);
+    points.forEach(pt => ctx.lineTo(pt.x, pt.y));
+    ctx.lineTo(points[points.length - 1].x, padding.top + chartHeight);
+    ctx.closePath();
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    points.forEach((pt, idx) => {
+      if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+
+    // Points & X labels
+    ctx.textAlign = 'center';
+    points.forEach(pt => {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(pt.label, pt.x, height - 12);
+    });
+  }
+
+  window.addEventListener('resize', renderChart);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderChart);
+  } else {
+    setTimeout(renderChart, 50);
+  }
+})();
+</script>
+{% endblock %}

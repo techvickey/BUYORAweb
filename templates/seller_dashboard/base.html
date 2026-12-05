@@ -1,0 +1,235 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BUYORA Company Admin Portal &bull; Dedicated Seller Dashboard">
+  <title>{% block title %}{{ company.name }} &bull; Seller Admin Dashboard | BUYORA{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/buyora_logo.png' %}">
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Admin Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/admin-base.css' %}">
+  
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* Master Orange + White Styling */
+    .seller-accent { color: #FF6B00; }
+    .seller-bg-subtle { background: #FFF1E6; }
+    .seller-border { border-color: #FFE0CC; }
+
+    .admin-sidebar svg,
+    .admin-nav svg,
+    .admin-nav-item svg {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      min-height: 18px !important;
+      flex-shrink: 0 !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+  <meta name="csrf-token" content="{{ csrf_token }}">
+</head>
+<body class="admin-body">
+
+  <div class="admin-layout">
+    
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="window.closeAdminSidebar && window.closeAdminSidebar()"></div>
+
+    <!-- Left Sidebar for Seller / Company Admin (Orange + White) -->
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Company Admin Navigation" style="background: #FFFFFF; border-right: 1px solid #FFE0CC;">
+      
+      <!-- Company Header Brand -->
+      <div class="admin-sidebar-header" style="border-bottom: 1px solid #FFE0CC; padding: 1.1rem 1rem; background: #FFFFFF; gap: 0.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0;">
+          <div style="width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #FF7A00 0%, #FF6B00 100%); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.15rem; color: #FFFFFF; box-shadow: 0 2px 8px rgba(255, 107, 0, 0.35); flex-shrink: 0;">
+            {{ company.name|slice:":1"|upper }}
+          </div>
+          <div style="overflow: hidden; flex: 1; min-width: 0;">
+            <div style="font-weight: 800; color: #0F172A; font-size: 0.9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ company.name }}">
+              {{ company.name }}
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.6875rem; color: #64748B;">
+              <span>ID: <strong style="color: #FF6B00;">{{ company.seller_id }}</strong></span>
+              <span>&bull;</span>
+              <span style="background: #FFF1E6; color: #FF6B00; border: 1px solid #FFE0CC; padding: 1px 6px; border-radius: 9999px; font-weight: 700;">SELLER</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="admin-sidebar-close-btn" onclick="window.closeAdminSidebar && window.closeAdminSidebar()" aria-label="Close sidebar">&times;</button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="admin-nav" style="padding: 1rem 0.75rem; background: #FFFFFF;">
+        
+        <!-- Dashboard -->
+        <a href="{% url 'seller_dashboard' %}" class="admin-nav-item {% if request.path == '/seller-dashboard/' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <!-- Product Management Group -->
+        <div class="admin-nav-group-label" style="color: #FF6B00; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 1rem; padding: 0.35rem 0.75rem;">
+          Product Management
+        </div>
+
+        <a href="{% url 'seller_products' %}" class="admin-nav-item {% if '/seller-dashboard/products/' in request.path and '/add/' not in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+          <span>My Company Products</span>
+        </a>
+
+        <a href="{% url 'seller_add_product' %}" class="admin-nav-item {% if request.path == '/seller-dashboard/products/add/' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add New Product</span>
+        </a>
+
+        <!-- Order Management Group -->
+        <div class="admin-nav-group-label" style="color: #FF6B00; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 1rem; padding: 0.35rem 0.75rem;">
+          Order Management
+        </div>
+
+        <a href="{% url 'seller_orders' %}" class="admin-nav-item {% if 'orders' in request.path %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span>Customer Orders</span>
+          {% if company.pending_orders_count > 0 %}
+            <span class="admin-nav-badge" style="background: #FFF1E6; color: #FF6B00; border: 1px solid #FFE0CC;">{{ company.pending_orders_count }}</span>
+          {% endif %}
+        </a>
+
+        <!-- Company & Account Group -->
+        <div class="admin-nav-group-label" style="color: #FF6B00; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 1rem; padding: 0.35rem 0.75rem;">
+          Company &amp; Settings
+        </div>
+
+        <a href="{% url 'seller_company_profile' %}" class="admin-nav-item {% if request.path == '/seller-dashboard/profile/' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Company Profile</span>
+        </a>
+
+        <a href="{% url 'seller_account' %}" class="admin-nav-item {% if request.path == '/seller-dashboard/account/' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Seller Account &amp; Security</span>
+        </a>
+
+        <!-- Storefront & Logout -->
+        <div style="margin-top: 2rem; padding: 0 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+          <a href="{% url 'home' %}" target="_blank" style="display: flex; align-items: center; gap: 0.5rem; color: #475569; font-size: 0.8125rem; font-weight: 600; text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 6px; background: #FFF8F3; border: 1px solid #FFE0CC;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            <span>Visit Customer Store &nearr;</span>
+          </a>
+
+          <a href="{% url 'logout' %}" style="display: flex; align-items: center; gap: 0.5rem; color: #FF6B00; font-size: 0.8125rem; font-weight: 700; text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 6px; background: #FFF1E6; border: 1px solid #FFE0CC;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Log Out</span>
+          </a>
+        </div>
+
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main" style="background: #F8FAFC;">
+      
+      <!-- Top Bar -->
+      <header class="admin-topbar" style="border-bottom: 1px solid #FFE0CC;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+          <button type="button" class="admin-mobile-menu-btn" onclick="window.toggleAdminSidebar && window.toggleAdminSidebar()" aria-label="Toggle Seller Navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <span style="font-size: 0.9375rem; font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ company.name }}</span>
+          <span class="seller-topbar-badge" style="font-size: 0.75rem; background: #FFF1E6; color: #FF6B00; border: 1px solid #FFE0CC; padding: 2px 8px; border-radius: 9999px; font-weight: 700; white-space: nowrap;">ACTIVE SELLER</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0;">
+          <div class="admin-topbar-profile-text" style="font-size: 0.8125rem; text-align: right;">
+            <div style="font-weight: 700; color: #0F172A;">{{ request.user.first_name|default:company.owner_name }}</div>
+            <div style="font-size: 0.75rem; color: #FF6B00; font-weight: 600;">{{ company.seller_id }}</div>
+          </div>
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #FF7A00, #FF6B00); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875rem; box-shadow: 0 2px 8px rgba(255, 107, 0, 0.35);">
+            {{ company.owner_name|slice:":1"|upper }}
+          </div>
+        </div>
+      </header>
+
+      {% block content %}{% endblock %}
+
+    </main>
+
+  </div>
+
+  <script>
+    (function() {
+      var sidebar = document.getElementById('adminSidebar');
+      var backdrop = document.getElementById('adminSidebarBackdrop');
+      window.openAdminSidebar = function() {
+        if (sidebar) sidebar.classList.add('open');
+        if (backdrop) backdrop.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      };
+      window.closeAdminSidebar = function() {
+        if (sidebar) sidebar.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+        document.body.style.overflow = '';
+      };
+      window.toggleAdminSidebar = function() {
+        if (sidebar && sidebar.classList.contains('open')) {
+          window.closeAdminSidebar();
+        } else {
+          window.openAdminSidebar();
+        }
+      };
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar && sidebar.classList.contains('open')) {
+          window.closeAdminSidebar();
+        }
+      });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

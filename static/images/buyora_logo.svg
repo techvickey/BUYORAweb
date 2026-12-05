@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" width="100%" height="100%">
+  <defs>
+    <!-- Vibrant Orange Gradient for the Bag Icon -->
+    <linearGradient id="brandOrangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8A00" />
+      <stop offset="50%" stop-color="#FF6B00" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="brandOrangeAccent" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E05A00" />
+      <stop offset="100%" stop-color="#FF9E40" />
+    </linearGradient>
+    <filter id="softBagShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#FF6B00" flood-opacity="0.28" />
+    </filter>
+  </defs>
+
+  <g id="buyoraLogoGroup">
+    <!-- 1. Stylized Orange Shopping Bag Icon with Fold -->
+    <g transform="translate(8, 6)" filter="url(#softBagShadow)">
+      <!-- Bag Handle -->
+      <path d="M 28 22 C 28 10, 46 10, 46 22" 
+            fill="none" 
+            stroke="url(#brandOrangeAccent)" 
+            stroke-width="5" 
+            stroke-linecap="round" />
+      
+      <!-- Bag Main Body -->
+      <path d="M 18 22 
+               L 56 22 
+               C 62 22, 66 26, 67 32
+               L 72 65 
+               C 73 71, 68 76, 62 76 
+               L 12 76 
+               C 6 76, 1 71, 2 65
+               L 7 32 
+               C 8 26, 12 22, 18 22 Z" 
+            fill="url(#brandOrangeGrad)" />
+      
+      <!-- Inner Dimension Fold (Curved highlight resembling 'b') -->
+      <path d="M 24 30
+               L 50 30
+               C 56 30, 59 34, 58 39
+               L 54 66
+               C 53 70, 50 72, 45 72
+               L 20 72
+               C 27 66, 31 54, 31 43
+               C 31 36, 28 32, 24 30 Z"
+            fill="#FFFFFF"
+            opacity="0.22" />
+
+      <!-- Center Dynamic Fold Ribbon -->
+      <path d="M 33 22 
+               L 56 22 
+               L 42 76 
+               L 26 76 Z" 
+            fill="url(#brandOrangeAccent)" 
+            opacity="0.45" />
+
+      <!-- Golden/White Sparkle on Corner -->
+      <circle cx="56" cy="32" r="2.5" fill="#FFFFFF" opacity="0.9" />
+    </g>
+
+    <!-- 2. Brand Typography -->
+    <!-- "BUY" in Solid Dark Charcoal -->
+    <text x="96" y="52" 
+          font-family="'Plus Jakarta Sans', 'Montserrat', -apple-system, sans-serif" 
+          font-size="44" 
+          font-weight="900" 
+          letter-spacing="-0.5" 
+          fill="#171717">BUY</text>
+
+    <!-- "ORA" in Vibrant Primary Orange -->
+    <text x="194" y="52" 
+          font-family="'Plus Jakarta Sans', 'Montserrat', -apple-system, sans-serif" 
+          font-size="44" 
+          font-weight="900" 
+          letter-spacing="-0.5" 
+          fill="#FF6B00">ORA</text>
+
+    <!-- Tagline: "SHOP SMARTER, LIVE BETTER." -->
+    <text x="97" y="68" 
+          font-family="'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif" 
+          font-size="9" 
+          font-weight="700" 
+          letter-spacing="2.8" 
+          fill="#666666">SHOP SMARTER, LIVE BETTER.</text>
+  </g>
+</svg>

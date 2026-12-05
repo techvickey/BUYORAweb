@@ -1,0 +1,371 @@
+{% load static %}
+{% if product.is_3d_view_available %}
+<!-- ==========================================================================
+     CUSTOMER INTERACTIVE 3D PRODUCT VIEWER MODAL (Three.js + GLTFLoader)
+     Rendered ONLY when Admin enabled AND approved the product's 3D GLB model.
+     Zero automatic rotation — 100% customer-controlled drag, touch & zoom.
+     ========================================================================== -->
+<style>
+  .pdp-view-3d-btn {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(23, 23, 23, 0.14);
+    background: #171717;
+    color: #FFFFFF;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+    transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .pdp-view-3d-btn:hover {
+    background: #FF6B00;
+    border-color: #FF6B00;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(255, 107, 0, 0.34);
+  }
+  .pdp-view-3d-btn:focus-visible {
+    outline: 2px solid #FF6B00;
+    outline-offset: 2px;
+  }
+
+  .buyora-3d-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.78);
+    padding: 1rem;
+  }
+  .buyora-3d-modal.open {
+    display: flex;
+  }
+  .buyora-3d-dialog {
+    position: relative;
+    width: min(1040px, 100%);
+    height: min(760px, 90vh);
+    background: #F8FAFC;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+    border: 1px solid #E2E8F0;
+  }
+  .buyora-3d-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    flex-shrink: 0;
+  }
+  .buyora-3d-title-block {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+  .buyora-3d-badge {
+    background: #FFF7ED;
+    color: #FF6B00;
+    border: 1px solid #FED7AA;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .buyora-3d-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .buyora-3d-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .buyora-3d-close:hover {
+    background: #171717;
+    color: #FFFFFF;
+    border-color: #171717;
+  }
+  .buyora-3d-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    background: #F8FAFC;
+  }
+  .buyora-3d-canvas-host {
+    width: 100%;
+    height: 100%;
+  }
+  .buyora-3d-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: #F8FAFC;
+    z-index: 5;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .buyora-3d-overlay.hidden {
+    display: none;
+  }
+  .buyora-3d-spinner {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid #E2E8F0;
+    border-top-color: #FF6B00;
+    animation: buyora3dSpin 0.85s linear infinite;
+  }
+  @keyframes buyora3dSpin {
+    to { transform: rotate(360deg); }
+  }
+  .buyora-3d-dock {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(23, 23, 23, 0.94);
+    color: #FFFFFF;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+    max-width: calc(100% - 24px);
+  }
+  .buyora-3d-hint {
+    font-size: 0.76rem;
+    color: #CBD5E1;
+    padding-right: 0.35rem;
+    white-space: nowrap;
+  }
+  .buyora-3d-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 34px;
+    height: 32px;
+    padding: 0 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+  .buyora-3d-ctrl-btn:hover {
+    background: #FF6B00;
+    border-color: #FF6B00;
+  }
+  @media (max-width: 640px) {
+    .buyora-3d-modal {
+      padding: 0;
+    }
+    .buyora-3d-dialog {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+    .buyora-3d-hint {
+      display: none;
+    }
+    .pdp-view-3d-btn {
+      bottom: 10px;
+      left: 10px;
+      padding: 0.48rem 0.8rem;
+      font-size: 0.76rem;
+    }
+  }
+</style>
+
+<div class="buyora-3d-modal"
+     id="buyora3DModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="buyora3DModalTitle"
+     data-glb-url="{{ product.get_3d_model_url }}"
+     data-viewer-bundle-url="{% static 'js/buyora-3d-viewer.bundle.js' %}">
+  <div class="buyora-3d-dialog">
+    <div class="buyora-3d-header">
+      <div class="buyora-3d-title-block">
+        <span class="buyora-3d-badge">3D View</span>
+        <h2 class="buyora-3d-title" id="buyora3DModalTitle">{{ product.name }}</h2>
+      </div>
+      <button type="button" class="buyora-3d-close" id="buyora3DCloseBtn" aria-label="Close 3D Viewer">&times;</button>
+    </div>
+
+    <div class="buyora-3d-stage">
+      <div class="buyora-3d-canvas-host" id="buyora3DCanvasHost"></div>
+
+      <!-- Loading / Error State Overlay -->
+      <div class="buyora-3d-overlay" id="buyora3DOverlay">
+        <div class="buyora-3d-spinner" id="buyora3DSpinner"></div>
+        <div id="buyora3DOverlayText" style="font-size: 0.9rem; font-weight: 700; color: #0F172A;">
+          Loading 3D Product Model...
+        </div>
+        <button type="button" id="buyora3DFallbackBtn" style="display: none; background: #FF6B00; color: #FFFFFF; border: none; padding: 0.55rem 1.1rem; border-radius: 8px; font-weight: 700; font-size: 0.84rem; cursor: pointer;">
+          Return to Product Gallery
+        </button>
+      </div>
+
+      <!-- Compact Bottom Control Dock (Zero Auto-Rotation, Full Manual Control) -->
+      <div class="buyora-3d-dock" aria-label="3D Viewer Controls">
+        <span class="buyora-3d-hint">Drag to rotate &bull; Scroll / Pinch to zoom</span>
+        <button type="button" class="buyora-3d-ctrl-btn" id="buyora3DZoomOutBtn" aria-label="Zoom Out" title="Zoom Out">&minus;</button>
+        <button type="button" class="buyora-3d-ctrl-btn" id="buyora3DZoomInBtn" aria-label="Zoom In" title="Zoom In">+</button>
+        <button type="button" class="buyora-3d-ctrl-btn" id="buyora3DResetBtn" aria-label="Reset 3D View" title="Reset View">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const openBtn = document.getElementById('pdp-open-3d-viewer-btn');
+  const modal = document.getElementById('buyora3DModal');
+  const closeBtn = document.getElementById('buyora3DCloseBtn');
+  const canvasHost = document.getElementById('buyora3DCanvasHost');
+  const overlay = document.getElementById('buyora3DOverlay');
+  const spinner = document.getElementById('buyora3DSpinner');
+  const overlayText = document.getElementById('buyora3DOverlayText');
+  const fallbackBtn = document.getElementById('buyora3DFallbackBtn');
+  const zoomInBtn = document.getElementById('buyora3DZoomInBtn');
+  const zoomOutBtn = document.getElementById('buyora3DZoomOutBtn');
+  const resetBtn = document.getElementById('buyora3DResetBtn');
+
+  if (!openBtn || !modal || !canvasHost) return;
+
+  const glbUrl = modal.dataset.glbUrl || '';
+  const bundleUrl = modal.dataset.viewerBundleUrl || '/static/js/buyora-3d-viewer.bundle.js';
+  let viewerInstance = null;
+  let bundlePromise = null;
+
+  function loadBundle() {
+    if (window.Buyora3DViewer && typeof window.Buyora3DViewer.mount === 'function') {
+      return Promise.resolve();
+    }
+    if (bundlePromise) return bundlePromise;
+    bundlePromise = new Promise(function(resolve, reject) {
+      const script = document.createElement('script');
+      script.src = bundleUrl;
+      script.async = true;
+      script.onload = function() { resolve(); };
+      script.onerror = function() { reject(new Error('Could not load 3D Viewer library.')); };
+      document.head.appendChild(script);
+    });
+    return bundlePromise;
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    if (viewerInstance) {
+      try { viewerInstance.dispose(); } catch (e) {}
+      viewerInstance = null;
+    }
+  }
+
+  function openModal() {
+    if (!glbUrl) return;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    overlay.classList.remove('hidden');
+    spinner.style.display = 'block';
+    fallbackBtn.style.display = 'none';
+    overlayText.textContent = 'Loading 3D Product Model...';
+
+    loadBundle()
+      .then(function() {
+        if (!modal.classList.contains('open')) return;
+        if (viewerInstance) {
+          try { viewerInstance.dispose(); } catch (e) {}
+        }
+        viewerInstance = window.Buyora3DViewer.mount({
+          container: canvasHost,
+          glbUrl: glbUrl,
+          onProgress: function(pct) {
+            overlayText.textContent = 'Loading 3D Product Model (' + pct + '%)...';
+          },
+          onLoadSuccess: function() {
+            overlay.classList.add('hidden');
+          },
+          onLoadError: function() {
+            spinner.style.display = 'none';
+            overlayText.textContent = 'Unable to display the 3D model right now. You can continue viewing the standard product gallery.';
+            fallbackBtn.style.display = 'inline-block';
+          }
+        });
+      })
+      .catch(function() {
+        spinner.style.display = 'none';
+        overlayText.textContent = 'Unable to initialize 3D viewer on this device.';
+        fallbackBtn.style.display = 'inline-block';
+      });
+  }
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  fallbackBtn.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      closeModal();
+    }
+  });
+
+  zoomInBtn.addEventListener('click', function() { if (viewerInstance) viewerInstance.zoomIn(); });
+  zoomOutBtn.addEventListener('click', function() { if (viewerInstance) viewerInstance.zoomOut(); });
+  resetBtn.addEventListener('click', function() { if (viewerInstance) viewerInstance.resetView(); });
+})();
+</script>
+{% endif %}

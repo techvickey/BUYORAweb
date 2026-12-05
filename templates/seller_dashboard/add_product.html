@@ -1,0 +1,227 @@
+{% extends "seller_dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Add Product &bull; {{ company.name }} Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-pad" style="max-width: 900px;">
+  
+  <div style="font-size: 0.8125rem; color: #64748B; margin-bottom: 0.35rem;">
+    <a href="{% url 'seller_dashboard' %}" style="color: #64748B; text-decoration: none;">Seller Dashboard</a> &rsaquo; 
+    <a href="{% url 'seller_products' %}" style="color: #64748B; text-decoration: none;">My Products</a> &rsaquo; 
+    <span style="color: #0F172A; font-weight: 500;">Add Product</span>
+  </div>
+
+  <h1 style="font-size: 1.5rem; font-weight: 700; color: #0F172A; margin: 0 0 1.5rem 0;">
+    Add New Product to {{ company.name }}
+  </h1>
+
+  {% if form.errors %}
+    <div style="background: #FEE2E2; border: 1px solid #FECACA; color: #B91C1C; padding: 0.85rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.875rem;">
+      <strong>Please check the errors below:</strong>
+      <ul style="margin: 0.5rem 0 0 1rem; padding: 0;">
+        {% for field, errors in form.errors.items %}
+          {% for error in errors %}
+            <li>{{ field|title }}: {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+    <form action="{% url 'seller_add_product' %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Product Name -->
+      <div style="margin-bottom: 1.25rem;">
+        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+          Product Title *
+        </label>
+        {{ form.name }}
+      </div>
+
+      <!-- Category & Brand -->
+      <div class="dash-grid-2" style="margin-bottom: 1.25rem;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0;">
+              Category *
+            </label>
+            <button type="button" id="btnSellerToggleNewCat" style="background: none; border: none; color: #FF6B00; font-size: 0.75rem; font-weight: 600; cursor: pointer; padding: 0;">
+              + Add New Category
+            </button>
+          </div>
+          <select name="category_id" id="sellerProductCategory" class="form-select" required style="width: 100%; font-size: 0.875rem; padding: 0.6rem 0.75rem; border: 1px solid #CBD5E1; border-radius: 6px;">
+            <option value="">Select Category...</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          <div id="sellerNewCatBox" style="display: none; margin-top: 0.5rem; gap: 0.5rem;">
+            <input type="text" id="sellerNewCatInput" placeholder="Enter new category name..." style="flex: 1; font-size: 0.8125rem; padding: 0.45rem 0.75rem; border: 1px solid #FF6B00; border-radius: 6px; outline: none;">
+            <button type="button" id="btnSellerSaveNewCat" style="background: #FF6B00; color: #FFFFFF; border: none; padding: 0.45rem 0.85rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; white-space: nowrap;">Save</button>
+          </div>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Brand Name (Defaults to {{ company.name }})
+          </label>
+          {{ form.brand }}
+        </div>
+      </div>
+
+      <!-- Price, Discount Price, Stock Quantity -->
+      <div class="dash-grid-3" style="margin-bottom: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Regular Price (₹) *
+          </label>
+          {{ form.price }}
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Discount Price (₹, optional)
+          </label>
+          {{ form.discount_price }}
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Stock Quantity *
+          </label>
+          {{ form.stock_quantity }}
+        </div>
+      </div>
+
+      <!-- Material & Status -->
+      <div class="dash-grid-2" style="margin-bottom: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Material / Specifications
+          </label>
+          {{ form.material }}
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Publication Status *
+          </label>
+          {{ form.status }}
+        </div>
+      </div>
+
+      <!-- Image URL -->
+      <div style="margin-bottom: 1.25rem;">
+        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+          Primary Image URL (e.g. Unsplash or hosted photo)
+        </label>
+        {{ form.image_url }}
+      </div>
+
+      <!-- Description -->
+      <div style="margin-bottom: 1.5rem;">
+        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+          Detailed Description *
+        </label>
+        {{ form.description }}
+      </div>
+
+      <!-- Product-Specific Details & Technical Specifications -->
+      {% include "partials/product_specs_editor.html" %}
+
+      <!-- Product Colour Variants (Individual Colour Images, SKU, Stock & Price) -->
+      {% include "partials/colour_variants_editor.html" %}
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button type="submit" style="background: #FF6B00; color: #FFFFFF; font-weight: 600; font-size: 0.875rem; padding: 0.7rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">
+          Publish Product to {{ company.name }}
+        </button>
+        <a href="{% url 'seller_products' %}" style="background: #F1F5F9; color: #475569; font-weight: 500; font-size: 0.875rem; padding: 0.7rem 1.25rem; border-radius: 8px; text-decoration: none;">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const btnToggle = document.getElementById('btnSellerToggleNewCat');
+  const box = document.getElementById('sellerNewCatBox');
+  const input = document.getElementById('sellerNewCatInput');
+  const btnSave = document.getElementById('btnSellerSaveNewCat');
+  const select = document.getElementById('sellerProductCategory');
+
+  if (btnToggle && box) {
+    btnToggle.addEventListener('click', function() {
+      const isHidden = (box.style.display === 'none' || !box.style.display);
+      box.style.display = isHidden ? 'flex' : 'none';
+      if (isHidden && input) input.focus();
+    });
+  }
+
+  if (btnSave && input) {
+    btnSave.addEventListener('click', function() {
+      const name = input.value.trim();
+      if (!name) return;
+      btnSave.textContent = 'Saving...';
+      btnSave.disabled = true;
+
+      const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+      fetch('/api/categories/create/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrf,
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ name: name })
+      })
+      .then(res => res.json())
+      .then(data => {
+        btnSave.textContent = 'Save';
+        btnSave.disabled = false;
+        if (data.status === 'success' && data.category) {
+          const opt = document.createElement('option');
+          opt.value = data.category.id;
+          opt.textContent = data.category.name;
+          opt.selected = true;
+          select.appendChild(opt);
+          input.value = '';
+          box.style.display = 'none';
+        } else {
+          alert(data.message || 'Error creating category');
+        }
+      })
+      .catch(err => {
+        btnSave.textContent = 'Save';
+        btnSave.disabled = false;
+        alert('Network error adding category');
+      });
+    });
+  }
+
+  // Smooth form submission handling
+  const sellerForm = document.querySelector('form[action="{% url "seller_add_product" %}"]');
+  if (sellerForm) {
+    sellerForm.addEventListener('submit', function() {
+      if ((!select.value || select.value === '') && select.options.length > 1) {
+        select.selectedIndex = 1;
+      }
+      const submitBtn = sellerForm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.85';
+        submitBtn.textContent = 'Publishing Product...';
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

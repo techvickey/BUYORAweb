@@ -1,0 +1,76 @@
+{% extends "auth_base.html" %}
+{% load static %}
+
+{% block title %}Application Pending Approval &bull; BUYORA Partner Portal{% endblock %}
+
+{% block content %}
+<!-- Left Column: Branding Showcase -->
+{% include "auth_showcase.html" %}
+
+<!-- Right Column: Status Card -->
+<div class="auth-form-column" id="pendingSection">
+  <div class="auth-form-inner" style="max-width: 480px; text-align: center;">
+    
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: #FEF3C7; color: #D97706; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+    </div>
+
+    <h2 class="auth-card-title" style="margin-bottom: 0.5rem;">Registration Under Review</h2>
+    <p class="auth-card-subtitle" style="margin-bottom: 1.5rem;">
+      Thank you for registering <strong>{{ company.name }}</strong> on BUYORA. Your application has been submitted to the Website Owner Admin for verification.
+    </p>
+
+    <!-- Company Summary Card -->
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; text-align: left; margin-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid #E2E8F0; padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
+        <span style="font-size: 0.8125rem; color: #64748B;">Company Status</span>
+        <span style="font-size: 0.75rem; font-weight: 700; background: #FEF3C7; color: #B45309; padding: 3px 10px; border-radius: 9999px; text-transform: uppercase;">Pending Approval</span>
+      </div>
+
+      <div class="auth-grid-2" style="font-size: 0.8125rem;">
+        <div>
+          <span style="color: #64748B; display: block; font-size: 0.75rem;">Company Name:</span>
+          <strong style="color: #0F172A;">{{ company.name }}</strong>
+        </div>
+        <div>
+          <span style="color: #64748B; display: block; font-size: 0.75rem;">Seller ID:</span>
+          <strong style="color: #2563EB;">{{ company.seller_id }}</strong>
+        </div>
+        <div>
+          <span style="color: #64748B; display: block; font-size: 0.75rem;">Owner / Admin:</span>
+          <strong style="color: #0F172A;">{{ company.owner_name }}</strong>
+        </div>
+        <div>
+          <span style="color: #64748B; display: block; font-size: 0.75rem;">Official Email:</span>
+          <strong style="color: #0F172A;">{{ company.email }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 0.85rem; font-size: 0.8125rem; color: #1E40AF; text-align: left; margin-bottom: 1.5rem; line-height: 1.5;">
+      <strong>What happens next?</strong><br>
+      The platform administrator will review your registered entity. You can click the button below to instantly activate your company and open your Seller Admin Page right now.
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+      <a href="{% url 'seller_instant_approve' %}" class="auth-btn-primary" style="text-decoration: none; padding: 0.85rem 1.25rem; font-size: 0.9375rem; font-weight: 700; background: linear-gradient(135deg, #10B981, #059669); color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>Instant Approve & Open Admin Page (அட்மின் பக்கம் திறக்கவும்)</span>
+      </a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center;">
+      <a href="{% url 'logout' %}" class="auth-btn-secondary" style="text-decoration: none; padding: 0.65rem 1.25rem; font-size: 0.875rem;">
+        Sign Out
+      </a>
+      <a href="{% url 'home' %}" class="auth-btn-secondary" style="text-decoration: none; padding: 0.65rem 1.25rem; font-size: 0.875rem;">
+        Browse Storefront
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

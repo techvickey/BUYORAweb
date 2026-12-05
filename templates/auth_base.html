@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BUYORA - Shop Smarter, Live Better. Secure Client Sign-In.">
+  <title>{% block title %}Client Authentication | BUYORA{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/buyora_logo.png' %}">
+
+  <!-- Google Fonts: Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Master Stylesheet & Dedicated Auth Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+
+  {% block extra_css %}{% endblock %}
+
+  <!-- CSRF Token Meta -->
+  <meta name="csrf-token" content="{{ csrf_token }}">
+</head>
+<body class="auth-body-layout">
+
+  <!-- Main Standalone Authentication Split Screen Layout -->
+  <div class="auth-split-wrapper" id="authMain">
+    {% block content %}{% endblock %}
+  </div>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

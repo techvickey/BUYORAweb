@@ -1,0 +1,237 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Manage Products | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Products Catalog</h1>
+    <p class="admin-page-subtitle">View, search, edit inventory, manage pricing and stock levels across the catalog.</p>
+  </div>
+  <a href="{% url 'admin_add_product' %}" class="btn-admin-primary">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Add New Product</span>
+  </a>
+</div>
+
+<!-- Filters & Search Bar -->
+<div class="admin-card" style="margin-bottom: 1.5rem;">
+  <div class="admin-card-body" style="padding: 1rem 1.25rem;">
+    <form method="GET" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+      <div style="display: flex; gap: 0.75rem; flex: 1 1 280px; max-width: 600px; flex-wrap: wrap;">
+        <input 
+          type="search" 
+          name="q" 
+          value="{{ search_query|default:'' }}" 
+          placeholder="Search products by title, SKU, or tags..." 
+          class="admin-form-control"
+          style="flex: 1 1 200px; min-width: 0;"
+        >
+        <select name="category" class="admin-form-control" style="flex: 1 1 160px; max-width: 220px; min-width: 0;">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-admin-primary" style="padding: 0.55rem 1rem;">Filter</button>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{% url 'admin_products' %}?stock=low" class="btn-admin-outline {% if request.GET.stock == 'low' %}btn-admin-danger{% endif %}" style="font-size: 0.8125rem;">
+          Low Stock (&lt; 5)
+        </a>
+        <a href="{% url 'admin_products' %}" class="btn-admin-outline" style="font-size: 0.8125rem;">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Products Table -->
+<div class="admin-card">
+  <div class="admin-table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Stock</th>
+          <th>Original Price</th>
+          <th>Selling Price</th>
+          <th>Featured</th>
+          <th>Status</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prod in products %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.875rem;">
+                <img src="{{ prod.get_image_url }}" alt="{{ prod.name }}" class="admin-prod-thumb">
+                <div>
+                  <div style="font-weight: 600; color: var(--admin-text-main);">{{ prod.name }}</div>
+                  <div style="font-size: 0.75rem; color: var(--admin-text-muted); font-family: monospace;">SKU: {{ prod.sku|default:prod.id }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="admin-badge info">{{ prod.category.name }}</span>
+            </td>
+            <td>
+              {% if prod.stock_quantity == 0 %}
+                <span class="admin-badge danger">Out of Stock</span>
+              {% elif prod.stock_quantity < 5 %}
+                <span class="admin-badge warning">Low: {{ prod.stock_quantity }}</span>
+              {% else %}
+                <span class="admin-badge success">{{ prod.stock_quantity }} units</span>
+              {% endif %}
+            </td>
+            <td style="color: var(--admin-text-muted); text-decoration: line-through;">
+              {{ prod.mrp|inr }}
+            </td>
+            <td>
+              <strong style="color: var(--admin-text-main); font-size: 0.9375rem;">
+                {{ prod.effective_price|inr }}
+              </strong>
+            </td>
+            <td>
+              {% if prod.is_featured %}
+                <span style="color: #f59e0b; font-weight: 700;">★ Featured</span>
+              {% else %}
+                <span style="color: var(--admin-text-sub);">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if prod.is_active %}
+                <span class="admin-badge success">Active</span>
+              {% else %}
+                <span class="admin-badge danger">Hidden</span>
+              {% endif %}
+            </td>
+            <td style="text-align: right;">
+              <div class="admin-action-group" style="justify-content: flex-end;">
+                <a href="{% url 'admin_edit_product' prod.id %}" class="admin-btn-action" title="Edit Product">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                  <span>Edit</span>
+                </a>
+                <button 
+                  type="button" 
+                  class="admin-btn-action danger btn-trigger-delete" 
+                  data-id="{{ prod.id }}" 
+                  data-name="{{ prod.name|escape }}" 
+                  data-url="{% url 'admin_delete_product' prod.id %}"
+                  title="Delete Product"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  <span>Delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 3rem; color: var(--admin-text-muted);">
+              No products found matching the criteria.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal Dialog -->
+<div id="deleteConfirmModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(2px); z-index: 9999; align-items: center; justify-content: center;">
+  <div style="background: #ffffff; border-radius: 12px; width: 90%; max-width: 460px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 10px 10px -5px rgba(0, 0, 0, 0.1); border: 1px solid var(--admin-border); overflow: hidden; animation: adminModalFadeIn 0.15s ease-out;">
+    <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--admin-border-light); display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: #fee2e2; color: #ef4444; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </div>
+        <h3 style="margin: 0; font-size: 1.0625rem; font-weight: 700; color: var(--admin-text-main);">Confirm Product Deletion</h3>
+      </div>
+      <button type="button" id="closeDeleteModalBtn" style="background: none; border: none; font-size: 1.35rem; color: var(--admin-text-muted); cursor: pointer; padding: 0.25rem; line-height: 1;">&times;</button>
+    </div>
+
+    <div style="padding: 1.5rem;">
+      <p style="margin: 0 0 0.75rem 0; font-size: 0.9375rem; color: var(--admin-text-main); line-height: 1.5;">
+        Are you sure you want to permanently delete <strong id="modalProductName" style="color: #0f172a;"></strong>?
+      </p>
+      <p style="margin: 0; font-size: 0.8125rem; color: var(--admin-text-muted); line-height: 1.5;">
+        This action will permanently delete this product from the database, clean up all associated image files and variant records, and remove it from both the Admin catalog and the customer storefront. This cannot be undone.
+      </p>
+    </div>
+
+    <div style="padding: 1rem 1.5rem; background: #f8fafc; border-top: 1px solid var(--admin-border-light); display: flex; justify-content: flex-end; gap: 0.75rem;">
+      <button type="button" id="cancelDeleteModalBtn" class="btn-admin-outline" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+        Cancel
+      </button>
+      <form id="modalDeleteForm" method="POST" action="">
+        {% csrf_token %}
+        <button type="submit" class="btn-admin-danger" style="padding: 0.5rem 1.15rem; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 0.4rem;" id="confirmDeleteSubmitBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Yes, Delete Product</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('deleteConfirmModal');
+  const modalForm = document.getElementById('modalDeleteForm');
+  const modalName = document.getElementById('modalProductName');
+  const closeBtn = document.getElementById('closeDeleteModalBtn');
+  const cancelBtn = document.getElementById('cancelDeleteModalBtn');
+
+  function closeModal() {
+    modal.style.display = 'none';
+  }
+
+  document.querySelectorAll('.btn-trigger-delete').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const pName = this.getAttribute('data-name') || 'this product';
+      const pUrl = this.getAttribute('data-url');
+      modalName.textContent = pName;
+      modalForm.setAttribute('action', pUrl);
+      modal.style.display = 'flex';
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.style.display === 'flex') {
+      closeModal();
+    }
+  });
+});
+</script>
+
+{% endblock %}

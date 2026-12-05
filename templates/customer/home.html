@@ -1,0 +1,345 @@
+{% extends 'customer/base.html' %}
+{% load static %}
+
+{% block title %}BUYORA | Modern E-Commerce Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- ==========================================================================
+       1. HERO BANNER
+       ========================================================================== -->
+  <section class="hero-banner" id="heroBanner" aria-label="Welcome to BUYORA">
+    <div class="hero-inner">
+      
+      <!-- Left Copy -->
+      <div class="hero-content">
+        <div class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>BUYORA EXCLUSIVE &bull; 2026 COLLECTION</span>
+        </div>
+
+        <h1 class="hero-title">
+          Step into Style. <span>Shop with Confidence.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Discover handpicked collections across luxury fashion, precision timepieces, tailored shirts, fine fabrics, and modern lifestyle electronics.
+        </p>
+
+        <div class="hero-actions">
+          <a href="{% url 'product_list' %}" class="btn btn-accent btn-lg" id="heroShopBtn">
+            Shop Catalog &rarr;
+          </a>
+          <a href="#categories" class="btn btn-outline btn-lg" style="color: #fff; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+            Explore Categories
+          </a>
+        </div>
+
+        <div class="hero-trust-row">
+          <div class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>100% Genuine Brands</span>
+          </div>
+
+          <div class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="3" width="15" height="13" rx="1"></rect>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+              <circle cx="5.5" cy="18.5" r="2.5"></circle>
+              <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+            <span>Fast Express Dispatch</span>
+          </div>
+
+          <div class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Cash on Delivery</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Media Card -->
+      <div class="hero-media-wrapper">
+        <div class="hero-media-card">
+          {% with hero_item=featured_products.0 %}
+            <span class="hero-media-tag">Spotlight Item</span>
+            <a href="{% url 'product_detail' hero_item.slug %}">
+              <img 
+                src="{{ hero_item.get_image_url }}" 
+                alt="{{ hero_item.name }}" 
+                onerror="this.src='{% static 'images/placeholder.svg' %}'"
+              >
+            </a>
+            <div class="hero-media-title">{{ hero_item.name }}</div>
+            <div class="hero-media-price">{{ hero_item.get_price|inr }}</div>
+            <div style="margin-top: 0.75rem;">
+              <a href="{% url 'product_detail' hero_item.slug %}" class="btn btn-outline btn-sm" style="color: #fff; border-color: rgba(255,255,255,0.3);">
+                View Details &rarr;
+              </a>
+            </div>
+          {% endwith %}
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       2. SHOP BY CATEGORY
+       ========================================================================== -->
+  <section id="categories" style="margin-bottom: 4rem;">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="section-subtitle">Explore our diverse departments and premium collections</div>
+      </div>
+      <a href="{% url 'product_list' %}" class="section-link">
+        All Categories &rarr;
+      </a>
+    </div>
+
+    <div class="grid grid-cols-4">
+      {% for cat in featured_categories|slice:":8" %}
+        <a href="{% url 'category_detail' cat.slug %}" class="category-card" id="cat-card-{{ cat.slug }}">
+          <div class="category-icon-wrap">
+            <img 
+              src="{{ cat.get_image_url }}" 
+              alt="{{ cat.name }}" 
+              loading="lazy"
+              onerror="this.src='{% static 'images/placeholder.svg' %}'"
+            >
+          </div>
+          <div class="category-name">{{ cat.name }}</div>
+          <div class="category-subtext">{{ cat.num_products }} Item{{ cat.num_products|pluralize }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       3. SPECIAL PROMOTION BANNER
+       ========================================================================== -->
+  <section class="promo-strip" aria-label="Limited Time Special Offer">
+    <div class="promo-strip-copy">
+      <div style="display: inline-block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; background: rgba(255, 255, 255, 0.15); padding: 0.3rem 0.75rem; border-radius: 9999px; margin-bottom: 0.75rem; letter-spacing: 0.06em;">
+        LIMITED TIME PROMOTION
+      </div>
+      <h3>Get 30% Off On Curated Collections</h3>
+      <p>Use coupon code <strong>BUYORA30</strong> at checkout or browse our exclusive marked-down selections across premium categories.</p>
+    </div>
+    <div>
+      <a href="{% url 'product_list' %}?sort=price_low" class="btn btn-accent btn-lg">
+        Shop Deals Now &rarr;
+      </a>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       4. FEATURED PRODUCTS
+       ========================================================================== -->
+  <section style="margin-bottom: 4.5rem;">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Featured Products</h2>
+        <div class="section-subtitle">Top recommendations chosen for exceptional craft and value</div>
+      </div>
+      <a href="{% url 'product_list' %}" class="section-link">
+        View All Products &rarr;
+      </a>
+    </div>
+
+    <div class="grid grid-cols-4">
+      {% for product in featured_products %}
+        <div class="product-card" id="prod-card-{{ product.id }}">
+          
+          <!-- Image Frame -->
+          <div class="product-image-wrap">
+            <a href="{% url 'product_detail' product.slug %}">
+              <img 
+                src="{{ product.get_image_url }}" 
+                alt="{{ product.name }}" 
+                class="product-image"
+                loading="lazy"
+                onerror="this.src='{% static 'images/placeholder.svg' %}'"
+              >
+            </a>
+
+            <!-- Badges -->
+            <div class="product-badges">
+              {% if product.discount_price and product.discount_percent > 0 %}
+                <span class="badge badge-discount">{{ product.discount_percent }}% OFF</span>
+              {% endif %}
+              {% if product.is_low_stock %}
+                <span class="badge badge-low-stock">Only {{ product.stock_quantity }} Left</span>
+              {% elif product.stock_quantity <= 0 %}
+                <span class="badge badge-out-stock">Out of Stock</span>
+              {% endif %}
+            </div>
+
+            <!-- Wishlist Button -->
+            <button 
+              type="button" 
+              class="wishlist-toggle-btn {% if product.is_in_wishlist %}active{% endif %}"
+              data-action="toggle-wishlist"
+              data-product-id="{{ product.id }}"
+              title="Add to Wishlist"
+              aria-label="Toggle Wishlist"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if product.is_in_wishlist %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Product Details -->
+          <div class="product-info">
+            <div class="product-category">{{ product.category.name }}</div>
+            <a href="{% url 'product_detail' product.slug %}" style="text-decoration: none;">
+              <h3 class="product-name">{{ product.name }}</h3>
+            </a>
+
+            <div class="product-rating">
+              <span class="rating-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              <span class="rating-count">({{ product.reviews_count|default:12 }})</span>
+            </div>
+
+            <div class="product-price-row">
+              <span class="current-price">{{ product.get_price|inr }}</span>
+              {% if product.discount_price %}
+                <span class="original-price">{{ product.price|inr }}</span>
+              {% endif %}
+            </div>
+
+            <div class="product-card-actions">
+              {% if product.is_in_stock %}
+                <form action="{% url 'add_to_cart' product.id %}" method="POST" class="add-to-cart-form" style="width: 100%;">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-primary btn-sm btn-full" id="btn-add-{{ product.id }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="21" r="1"></circle>
+                      <circle cx="20" cy="21" r="1"></circle>
+                      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    Add to Cart
+                  </button>
+                </form>
+              {% else %}
+                <button type="button" class="btn btn-outline btn-sm btn-full" disabled style="opacity: 0.6; cursor: not-allowed;">
+                  Sold Out
+                </button>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       5. NEW ARRIVALS
+       ========================================================================== -->
+  <section style="margin-bottom: 2rem;">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Latest Arrivals</h2>
+        <div class="section-subtitle">Fresh additions across all department aisles</div>
+      </div>
+      <a href="{% url 'product_list' %}?sort=newest" class="section-link">
+        Explore New Drops &rarr;
+      </a>
+    </div>
+
+    <div class="grid grid-cols-4">
+      {% for product in new_arrivals|slice:":4" %}
+        <div class="product-card" id="new-prod-{{ product.id }}">
+          
+          <div class="product-image-wrap">
+            <a href="{% url 'product_detail' product.slug %}">
+              <img 
+                src="{{ product.get_image_url }}" 
+                alt="{{ product.name }}" 
+                class="product-image"
+                loading="lazy"
+                onerror="this.src='{% static 'images/placeholder.svg' %}'"
+              >
+            </a>
+
+            <div class="product-badges">
+              <span class="badge" style="background-color: #059669; color: #fff;">NEW</span>
+              {% if product.discount_price and product.discount_percent > 0 %}
+                <span class="badge badge-discount">{{ product.discount_percent }}% OFF</span>
+              {% endif %}
+            </div>
+
+            <button 
+              type="button" 
+              class="wishlist-toggle-btn {% if product.is_in_wishlist %}active{% endif %}"
+              data-action="toggle-wishlist"
+              data-product-id="{{ product.id }}"
+              title="Add to Wishlist"
+              aria-label="Toggle Wishlist"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if product.is_in_wishlist %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="product-info">
+            <div class="product-category">{{ product.category.name }}</div>
+            <a href="{% url 'product_detail' product.slug %}" style="text-decoration: none;">
+              <h3 class="product-name">{{ product.name }}</h3>
+            </a>
+
+            <div class="product-rating">
+              <span class="rating-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              <span class="rating-count">({{ product.reviews_count|default:8 }})</span>
+            </div>
+
+            <div class="product-price-row">
+              <span class="current-price">{{ product.get_price|inr }}</span>
+              {% if product.discount_price %}
+                <span class="original-price">{{ product.price|inr }}</span>
+              {% endif %}
+            </div>
+
+            <div class="product-card-actions">
+              {% if product.is_in_stock %}
+                <form action="{% url 'add_to_cart' product.id %}" method="POST" class="add-to-cart-form" style="width: 100%;">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-primary btn-sm btn-full" id="btn-add-new-{{ product.id }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="21" r="1"></circle>
+                      <circle cx="20" cy="21" r="1"></circle>
+                      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    Add to Cart
+                  </button>
+                </form>
+              {% else %}
+                <button type="button" class="btn btn-outline btn-sm btn-full" disabled style="opacity: 0.6; cursor: not-allowed;">
+                  Sold Out
+                </button>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}

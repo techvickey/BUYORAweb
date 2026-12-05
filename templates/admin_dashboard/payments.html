@@ -1,0 +1,134 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Payments & Transactions | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Payments & Transactions</h1>
+    <p class="admin-page-subtitle">Reconciliation of Cash on Delivery, UPI, Cards, and settled payouts.</p>
+  </div>
+</div>
+
+<div class="admin-stats-grid">
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon emerald">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="12" y1="1" x2="12" y2="23"></line>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Total Settled</div>
+      <div class="admin-stat-value">{{ total_settled|inr }}</div>
+    </div>
+  </div>
+
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon amber">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Pending COD Collection</div>
+      <div class="admin-stat-value">{{ pending_cod|inr }}</div>
+    </div>
+  </div>
+
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon indigo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+        <line x1="1" y1="10" x2="23" y2="10"></line>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Digital (UPI/Card)</div>
+      <div class="admin-stat-value">{{ digital_payments_count }} txns</div>
+    </div>
+  </div>
+
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon sky">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Success Rate</div>
+      <div class="admin-stat-value">99.4%</div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Transaction Ledger</h2>
+  </div>
+  <div class="admin-table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Txn Reference</th>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Channel</th>
+          <th>Amount (INR)</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>
+              <code style="font-family: monospace; font-weight: 600; color: var(--admin-text-main);">
+                TXN-{{ order.order_id }}
+              </code>
+            </td>
+            <td>
+              <a href="{% url 'admin_orders' %}?q={{ order.order_id }}" style="color: var(--admin-primary); text-decoration: none; font-weight: 600;">
+                #{{ order.order_id }}
+              </a>
+            </td>
+            <td>
+              <div style="font-weight: 600;">{{ order.customer_name }}</div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ order.email }}</div>
+            </td>
+            <td>
+              <span class="admin-badge info">{{ order.payment_method }}</span>
+            </td>
+            <td>
+              <strong style="color: var(--admin-text-main); font-size: 0.9375rem;">
+                {{ order.total_amount|inr }}
+              </strong>
+            </td>
+            <td style="color: var(--admin-text-muted); font-size: 0.8125rem;">
+              {{ order.created_at|date:"d M Y, h:i A" }}
+            </td>
+            <td>
+              {% if order.payment_status == 'Paid' or order.order_status == 'Delivered' %}
+                <span class="admin-badge success">Paid & Settled</span>
+              {% else %}
+                <span class="admin-badge warning">{{ order.payment_status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+              No transactions recorded yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends "admin_dashboard/owner_base.html" %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}Registered Companies &bull; Website Owner Admin | BUYORA{% endblock %}
+
+{% block content %}
+<div class="admin-main-inner dash-page-pad" style="max-width: 1440px; margin: 0 auto; width: 100%;">
+  
+  <!-- Breadcrumb & Top Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="font-size: 0.8125rem; color: #64748B; margin-bottom: 0.35rem;">
+        <a href="{% url 'website_admin_dashboard' %}" style="color: #64748B; text-decoration: none;">Platform Admin</a> &rsaquo; 
+        <span style="color: #0F172A; font-weight: 600;">Registered Companies</span>
+      </div>
+      <h1 style="font-size: 1.5rem; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em;">
+        Registered Companies Directory
+        <span style="font-size: 0.875rem; font-weight: 700; color: #FF6B00; background: #FFF1E6; padding: 2px 10px; border-radius: 9999px; vertical-align: middle; margin-left: 0.5rem; border: 1px solid #FFE0CC;">
+          {{ total_count }} Total
+        </span>
+      </h1>
+      <p style="font-size: 0.875rem; color: #64748B; margin: 0.25rem 0 0 0;">
+        Manage all selling partner entities, verify company accounts, approve listings, and control status.
+      </p>
+    </div>
+
+    <div>
+      <a href="{% url 'seller_register' %}" target="_blank" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #059669; color: #FFFFFF; padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 700; text-decoration: none; box-shadow: 0 2px 6px rgba(5,150,105,0.3);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Register New Company</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Messages Alert Area -->
+  {% if messages %}
+    <div style="margin-bottom: 1.25rem;">
+      {% for message in messages %}
+        <div style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 500;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Filter & Search Toolbar -->
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+    
+    <!-- Status Filter Tabs -->
+    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+      <a href="{% url 'website_admin_companies' %}{% if search_query %}?q={{ search_query }}{% endif %}" 
+         style="padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; text-decoration: none; {% if not status_filter %}background: #FF6B00; color: #FFFFFF; box-shadow: 0 2px 6px rgba(255,107,0,0.3);{% else %}background: #F1F5F9; color: #475569;{% endif %}">
+        All ({{ total_count }})
+      </a>
+      <a href="{% url 'website_admin_companies' %}?status=Active{% if search_query %}&q={{ search_query }}{% endif %}" 
+         style="padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; text-decoration: none; {% if status_filter == 'Active' %}background: #059669; color: #FFFFFF; box-shadow: 0 2px 6px rgba(5,150,105,0.3);{% else %}background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;{% endif %}">
+        Active ({{ active_count }})
+      </a>
+      <a href="{% url 'website_admin_companies' %}?status=Pending{% if search_query %}&q={{ search_query }}{% endif %}" 
+         style="padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; text-decoration: none; {% if status_filter == 'Pending' %}background: #D97706; color: #FFFFFF; box-shadow: 0 2px 6px rgba(217,119,6,0.3);{% else %}background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;{% endif %}">
+        Pending ({{ pending_count }})
+      </a>
+      <a href="{% url 'website_admin_companies' %}?status=Suspended{% if search_query %}&q={{ search_query }}{% endif %}" 
+         style="padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; text-decoration: none; {% if status_filter == 'Suspended' %}background: #DC2626; color: #FFFFFF; box-shadow: 0 2px 6px rgba(220,38,38,0.3);{% else %}background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA;{% endif %}">
+        Suspended / Inactive
+      </a>
+    </div>
+
+    <!-- Live Search Input -->
+    <form method="GET" action="{% url 'website_admin_companies' %}" style="display: flex; gap: 0.5rem; align-items: center; max-width: 340px; width: 100%;">
+      {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+      <div style="position: relative; width: 100%;">
+        <input 
+          type="text" 
+          name="q" 
+          value="{{ search_query }}" 
+          placeholder="Search by company, owner, email..." 
+          style="width: 100%; font-size: 0.8125rem; padding: 0.5rem 0.75rem 0.5rem 2.2rem; border: 1px solid #CBD5E1; border-radius: 6px; outline: none; background: #F8FAFC; box-sizing: border-box;"
+        >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <button type="submit" style="background: #FF6B00; color: #FFFFFF; border: none; padding: 0.5rem 0.95rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(255,107,0,0.3);">
+        Search
+      </button>
+      {% if search_query %}
+        <a href="{% url 'website_admin_companies' %}{% if status_filter %}?status={{ status_filter }}{% endif %}" style="font-size: 0.75rem; color: #DC2626; text-decoration: underline; white-space: nowrap;">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Dynamic Companies Table -->
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem;">
+        <thead>
+          <tr style="background: #F8FAFC; border-bottom: 2px solid #E2E8F0; color: #475569; font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.04em;">
+            <th style="padding: 0.85rem 1.25rem;">Company</th>
+            <th style="padding: 0.85rem 1.25rem;">Seller / Owner</th>
+            <th style="padding: 0.85rem 1.25rem;">Email &amp; Phone</th>
+            <th style="padding: 0.85rem 1.25rem; text-align: center;">Products</th>
+            <th style="padding: 0.85rem 1.25rem; text-align: center;">Status</th>
+            <th style="padding: 0.85rem 1.25rem; text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for company in companies %}
+            <tr style="border-bottom: 1px solid #F1F5F9; transition: background 0.15s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+              
+              <!-- Company Name & ID -->
+              <td style="padding: 1rem 1.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div style="width: 40px; height: 40px; border-radius: 8px; background: #FFF1E6; border: 1px solid #FFE0CC; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #FF6B00; font-size: 1rem; flex-shrink: 0;">
+                    {{ company.name|slice:":1"|upper }}
+                  </div>
+                  <div>
+                    <a href="{% url 'website_admin_company_detail' company.id %}" style="font-weight: 700; color: #0F172A; text-decoration: none; font-size: 0.9375rem;">
+                      {{ company.name }}
+                    </a>
+                    <div style="font-size: 0.75rem; color: #64748B;">
+                      Seller ID: <code style="background: #F1F5F9; padding: 1px 5px; border-radius: 4px; color: #FF6B00; font-weight: 700;">{{ company.seller_id }}</code>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Owner / Seller -->
+              <td style="padding: 1rem 1.25rem;">
+                <div style="font-weight: 600; color: #1E293B;">{{ company.owner_name }}</div>
+                <div style="font-size: 0.75rem; color: #64748B;">Registered: {{ company.created_at|date:"d M Y" }}</div>
+              </td>
+
+              <!-- Email & Phone -->
+              <td style="padding: 1rem 1.25rem;">
+                <div style="color: #0F172A; font-weight: 500;">{{ company.email }}</div>
+                <div style="font-size: 0.75rem; color: #64748B;">{{ company.phone|default:"-" }}</div>
+              </td>
+
+              <!-- Products Count -->
+              <td style="padding: 1rem 1.25rem; text-align: center;">
+                <span style="font-weight: 800; font-size: 1rem; color: #0F172A;">{{ company.products.count }}</span>
+                <span style="display: block; font-size: 0.6875rem; color: #64748B;">({{ company.active_products_count }} active)</span>
+              </td>
+
+              <!-- Status Badge -->
+              <td style="padding: 1rem 1.25rem; text-align: center;">
+                {% if company.status == 'Active' %}
+                  <span style="background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">
+                    Active
+                  </span>
+                {% elif company.status == 'Pending' %}
+                  <span style="background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">
+                    Pending
+                  </span>
+                {% elif company.status == 'Suspended' %}
+                  <span style="background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">
+                    Suspended
+                  </span>
+                {% elif company.status == 'Inactive' %}
+                  <span style="background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">
+                    Inactive
+                  </span>
+                {% else %}
+                  <span style="background: #F1F5F9; color: #475569; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem;">
+                    {{ company.status }}
+                  </span>
+                {% endif %}
+              </td>
+
+              <!-- Quick Actions -->
+              <td style="padding: 1rem 1.25rem; text-align: right;">
+                <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                  <a href="{% url 'website_admin_company_detail' company.id %}" 
+                     style="background: #FFF1E6; color: #E05A00; border: 1px solid #FFE0CC; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; text-decoration: none;">
+                    Details
+                  </a>
+
+                  <!-- Status Action Form -->
+                  <form action="{% url 'website_admin_company_update_status' company.id %}" method="POST" style="display: inline;">
+                    {% csrf_token %}
+                    {% if company.status == 'Pending' %}
+                      <button type="submit" name="action" value="Approve" title="Approve Company" style="background: #059669; color: #fff; border: none; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; cursor: pointer;">
+                        Approve
+                      </button>
+                      <button type="submit" name="action" value="Reject" title="Reject Company" style="background: #DC2626; color: #fff; border: none; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; cursor: pointer;">
+                        Reject
+                      </button>
+                    {% elif company.status == 'Active' %}
+                      <button type="submit" name="action" value="Deactivate" title="Deactivate Company" style="background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; cursor: pointer;">
+                        Deactivate
+                      </button>
+                      <button type="submit" name="action" value="Suspend" title="Suspend Company" style="background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; cursor: pointer;">
+                        Suspend
+                      </button>
+                    {% elif company.status == 'Inactive' or company.status == 'Suspended' %}
+                      <button type="submit" name="action" value="Activate" title="Re-activate Company" style="background: #059669; color: #fff; border: none; padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 700; cursor: pointer;">
+                        Activate
+                      </button>
+                    {% endif %}
+                  </form>
+                </div>
+              </td>
+
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" style="padding: 3rem 1rem; text-align: center; color: #64748B;">
+                <div style="font-size: 1rem; font-weight: 700; color: #0F172A; margin-bottom: 0.5rem;">No registered companies found</div>
+                <div>Try adjusting your status filter or search keywords.</div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

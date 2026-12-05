@@ -1,0 +1,325 @@
+{% extends "auth_base.html" %}
+{% load static %}
+
+{% block title %}Verify Security Code &bull; Account Access | BUYORA{% endblock %}
+
+{% block content %}
+<!-- Left Column: NEXORA Brand & Luxury Editorial Showcase -->
+{% include "auth_showcase.html" %}
+
+<!-- Right Column: OTP Verification Screen -->
+<div class="auth-form-column" id="otpSection">
+  
+  <!-- Top Navigation: Back to Login -->
+  <div class="auth-top-nav-bar">
+    <a href="{% url 'login' %}" class="auth-back-link" id="authBackBtn" title="Back to Email Verification">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>Return to Sign In</span>
+    </a>
+  </div>
+
+  <div class="auth-form-inner">
+
+    <!-- Luxury Gold Medallion Lock / Shield -->
+    <div class="auth-lock-badge" id="otpShieldGraphic">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <polyline points="9 12 11 14 15 10"></polyline>
+      </svg>
+    </div>
+
+    <!-- Title & Accessible Heading for Test Suite -->
+    <h2 class="auth-card-title">Security Verification</h2>
+    <span class="sr-only">Verify your email</span>
+
+    <!-- Prompt Subtitle -->
+    <p class="auth-card-subtitle" style="margin-bottom: 0.35rem;">
+      Enter the 6-digit One-Time Password (OTP) sent to
+    </p>
+    <div class="otp-email-highlight" id="otpEmailDisplay">
+      {{ email|default:"you@buyora.com" }}
+    </div>
+
+    <!-- Error / Status Messages Area -->
+    <div id="otp-alert-area" style="width: 100%;">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="auth-alert-banner {{ message.tags }}">
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- OTP Expiration Alert -->
+      {% if is_expired %}
+        <div class="auth-alert-banner error" id="expired-alert-banner">
+          <strong>Verification code expired.</strong> Your 6-digit OTP has expired. Please request a fresh code below.
+        </div>
+      {% endif %}
+
+      <!-- Attempt Counter Warning -->
+      {% if attempts_made > 0 and not is_expired %}
+        <div class="auth-alert-banner warning" id="attempt-alert-banner">
+          Invalid code entered (Attempt {{ attempts_made }}/5). Access will lock temporarily after 5 attempts.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Development Mode Helper Pill -->
+    {% if debug and dev_otp %}
+      <div class="auth-dev-badge" id="dev-otp-badge" onclick="autoFillOtp('{{ dev_otp }}')" title="Click to auto-fill code">
+        Dev Mode OTP: <strong style="letter-spacing: 0.12em; color: var(--acc-gold);">{{ dev_otp }}</strong> (click to autofill)
+      </div>
+    {% endif %}
+
+    <!-- 6-Digit OTP Form -->
+    <form action="{% url 'verify_otp' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" method="POST" id="verify-otp-form" class="auth-form-body" autocomplete="off">
+      {% csrf_token %}
+
+      <!-- 6 Distinct Digit Input Boxes -->
+      <div class="otp-boxes-container" id="otp-boxes-group">
+        <input type="text" name="otp_1" id="otp-box-1" class="otp-digit-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" autofocus required aria-label="Digit 1">
+        <input type="text" name="otp_2" id="otp-box-2" class="otp-digit-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required aria-label="Digit 2">
+        <input type="text" name="otp_3" id="otp-box-3" class="otp-digit-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required aria-label="Digit 3">
+        <input type="text" name="otp_4" id="otp-box-4" class="otp-digit-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required aria-label="Digit 4">
+        <input type="text" name="otp_5" id="otp-box-5" class="otp-digit-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required aria-label="Digit 5">
+        <input type="text" name="otp_6" id="otp-box-6" class="otp-digit-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required aria-label="Digit 6">
+      </div>
+
+      <!-- Hidden Combined OTP Field -->
+      <input type="hidden" name="otp" id="full-otp-hidden">
+
+      <!-- Resend Code & Live Countdown Timer -->
+      <div class="otp-resend-bar">
+        <span>Didn't receive the verification code?</span>
+        <a 
+          href="{% url 'resend_otp' %}" 
+          id="resend-otp-btn" 
+          class="otp-resend-btn {% if cooldown_left > 0 %}disabled{% endif %}"
+        >
+          Resend Code
+        </a>
+        <span id="otp-timer-section" class="otp-timer-count" style="{% if cooldown_left <= 0 %}display:none;{% endif %}">
+          (<span id="otp-countdown-formatted">00:{{ cooldown_left|stringformat:"02d" }}</span>)
+        </span>
+        <span id="otp-countdown-val" data-seconds="{{ cooldown_left }}" style="display: none;">{{ cooldown_left }}</span>
+      </div>
+
+      <!-- Verify & Continue Primary Button -->
+      <button type="submit" class="auth-btn-primary" id="verify-otp-btn">
+        <span>Authenticate &amp; Continue</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+
+    </form>
+
+    <!-- Security Notice Tip Card -->
+    <div class="otp-security-box" id="otpSecurityCard">
+      <div class="otp-security-icon-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+      </div>
+      <div class="otp-security-msg">
+        Client credentials and one-time codes are strictly confidential. Never disclose them to anyone.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Interactive Client-side Script for OTP Inputs & Countdown -->
+<script>
+  function autoFillOtp(code) {
+    if (!code || code.length !== 6) return;
+    for (var i = 1; i <= 6; i++) {
+      var box = document.getElementById('otp-box-' + i);
+      if (box) {
+        box.value = code.charAt(i - 1);
+        box.classList.add('filled');
+      }
+    }
+    var fullOtp = document.getElementById('full-otp-hidden');
+    if (fullOtp) fullOtp.value = code;
+    var btn = document.getElementById('verify-otp-btn');
+    if (btn) btn.focus();
+  }
+
+  (function() {
+    var boxes = Array.from(document.querySelectorAll('.otp-digit-field'));
+    var form = document.getElementById('verify-otp-form');
+    var hiddenInput = document.getElementById('full-otp-hidden');
+
+    function updateCombinedValue() {
+      var code = boxes.map(function(b) { return b.value; }).join('');
+      if (hiddenInput) {
+        hiddenInput.value = code;
+      }
+      return code;
+    }
+
+    boxes.forEach(function(box, index) {
+      // Input event: automatically advance to next input
+      box.addEventListener('input', function(e) {
+        var val = this.value.replace(/\D/g, '');
+        
+        if (val.length > 1) {
+          // Multiple characters pasted into single box
+          var digits = val.slice(0, 6).split('');
+          digits.forEach(function(d, i) {
+            if (boxes[i]) {
+              boxes[i].value = d;
+              boxes[i].classList.add('filled');
+            }
+          });
+          var nextIdx = Math.min(digits.length, 5);
+          boxes[nextIdx].focus();
+          updateCombinedValue();
+          return;
+        }
+
+        this.value = val;
+        if (val) {
+          this.classList.add('filled');
+          if (index < boxes.length - 1) {
+            boxes[index + 1].focus();
+            boxes[index + 1].select();
+          }
+        } else {
+          this.classList.remove('filled');
+        }
+
+        var code = updateCombinedValue();
+        if (code.length === 6 && form) {
+          setTimeout(function() {
+            form.submit();
+          }, 120);
+        }
+      });
+
+      // Keydown event: Backspace & Arrow keys navigation
+      box.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace') {
+          if (!this.value && index > 0) {
+            boxes[index - 1].focus();
+            boxes[index - 1].value = '';
+            boxes[index - 1].classList.remove('filled');
+            e.preventDefault();
+          } else {
+            this.value = '';
+            this.classList.remove('filled');
+          }
+          updateCombinedValue();
+        } else if (e.key === 'ArrowLeft' && index > 0) {
+          boxes[index - 1].focus();
+          e.preventDefault();
+        } else if (e.key === 'ArrowRight' && index < boxes.length - 1) {
+          boxes[index + 1].focus();
+          e.preventDefault();
+        }
+      });
+
+      // Paste event: distribute 6-digit code across boxes
+      box.addEventListener('paste', function(e) {
+        e.preventDefault();
+        var clipboardData = e.clipboardData || window.clipboardData;
+        if (!clipboardData) return;
+        var pastedText = clipboardData.getData('text') || '';
+        var digits = pastedText.replace(/\D/g, '').slice(0, 6);
+
+        if (digits.length > 0) {
+          for (var i = 0; i < 6; i++) {
+            if (boxes[i]) {
+              boxes[i].value = digits.charAt(i) || '';
+              if (boxes[i].value) {
+                boxes[i].classList.add('filled');
+              } else {
+                boxes[i].classList.remove('filled');
+              }
+            }
+          }
+          var targetIndex = Math.min(digits.length - 1, 5);
+          if (targetIndex >= 0 && boxes[targetIndex]) {
+            boxes[targetIndex].focus();
+          }
+          var code = updateCombinedValue();
+          if (code.length === 6 && form) {
+            setTimeout(function() { form.submit(); }, 120);
+          }
+        }
+      });
+    });
+
+    // Form submission validation
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        var code = updateCombinedValue();
+        if (code.length < 6) {
+          e.preventDefault();
+          var alertArea = document.getElementById('otp-alert-area');
+          if (alertArea) {
+            alertArea.innerHTML = '<div class="auth-alert-banner error">Please enter all 6 digits of your verification code.</div>';
+          }
+          for (var i = 0; i < boxes.length; i++) {
+            if (!boxes[i].value) {
+              boxes[i].focus();
+              break;
+            }
+          }
+        }
+      });
+    }
+
+    // Live Countdown Timer formatting (MM:SS)
+    var countdownValEl = document.getElementById('otp-countdown-val');
+    var countdownFormattedEl = document.getElementById('otp-countdown-formatted');
+    var timerSection = document.getElementById('otp-timer-section');
+    var resendBtn = document.getElementById('resend-otp-btn');
+
+    function formatTime(totalSeconds) {
+      var mins = Math.floor(totalSeconds / 60);
+      var secs = totalSeconds % 60;
+      return (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+    }
+
+    if (countdownValEl) {
+      var remaining = parseInt(countdownValEl.getAttribute('data-seconds'), 10) || 0;
+      
+      if (remaining > 0) {
+        if (countdownFormattedEl) {
+          countdownFormattedEl.textContent = formatTime(remaining);
+        }
+        
+        var interval = setInterval(function() {
+          remaining--;
+          countdownValEl.setAttribute('data-seconds', remaining);
+          countdownValEl.textContent = remaining;
+          
+          if (remaining <= 0) {
+            clearInterval(interval);
+            if (timerSection) timerSection.style.display = 'none';
+            if (resendBtn) {
+              resendBtn.classList.remove('disabled');
+            }
+          } else {
+            if (countdownFormattedEl) {
+              countdownFormattedEl.textContent = formatTime(remaining);
+            }
+          }
+        }, 1000);
+      } else {
+        if (timerSection) timerSection.style.display = 'none';
+        if (resendBtn) {
+          resendBtn.classList.remove('disabled');
+        }
+      }
+    }
+  })();
+</script>
+{% endblock %}

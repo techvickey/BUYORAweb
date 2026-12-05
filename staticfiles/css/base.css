@@ -1,0 +1,558 @@
+/* ==========================================================================
+   NEXORA - Modern E-Commerce Platform
+   Base Design System & Master Variables
+   Color Palette: Clean White, Lavender & Royal Purple Theme
+   ========================================================================== */
+
+:root {
+  /* Brand Color Palette */
+  --primary: #6d28d9;          /* Rich Purple */
+  --primary-hover: #5b21b6;    /* Deep Purple */
+  --primary-light: #f5f3ff;    /* Soft Lavender Tint */
+  
+  --accent: #7c3aed;           /* Vibrant Accent Purple */
+  --accent-hover: #6d28d9;
+  --accent-light: #ede9fe;     /* Lavender Pill / Badge */
+  --secondary: #ede9fe;
+
+  /* Neutrals & Canvas */
+  --background: #ffffff;       /* Clean White Canvas */
+  --bg-subtle: #faf8fe;        /* Very light lavender-tinted white */
+  --card: #ffffff;             /* Pure White Card */
+  --card-hover: #ffffff;
+  
+  /* Typography Colors */
+  --text: #0f172a;             /* Dark Navy / Near Black */
+  --text-main: #0f172a;
+  --text-muted: #64748b;        /* Refined Slate Muted */
+  --text-light: #94a3b8;        /* Soft Gray */
+
+  /* Borders & Dividers */
+  --border: #f1f0f7;           /* Very Light Border */
+  --border-subtle: #ede9fe;
+  --border-focus: #7c3aed;
+
+  /* Feedback Colors */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  /* Shadows (Soft purple-tinted ambient shadows matching reference image) */
+  --shadow-xs: 0 1px 2px rgba(109, 40, 217, 0.04);
+  --shadow-sm: 0 2px 8px rgba(109, 40, 217, 0.06);
+  --shadow-md: 0 8px 24px -4px rgba(109, 40, 217, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 16px 36px -6px rgba(109, 40, 217, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 24px 48px -8px rgba(109, 40, 217, 0.16);
+
+  /* Border Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Layout Dimensions */
+  --sidebar-width: 260px;
+  --header-height: 80px;
+
+  /* Typography Stack */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Reset & Box Sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Base Container & Grid */
+.container {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* App Master Layout (Fixed Sidebar + Main Area) */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--background);
+  position: relative;
+}
+
+.app-main-wrapper {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background);
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   TOP HEADER (To the right of the Left Sidebar)
+   ========================================================================== */
+.app-top-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  background-color: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  gap: 1.5rem;
+  border-bottom: 1px solid rgba(241, 240, 247, 0.6);
+}
+
+.mobile-hamburger-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+}
+
+.mobile-hamburger-btn:hover {
+  background: var(--accent-light);
+  color: var(--primary);
+}
+
+/* Search Bar (Rounded pill, light border, soft shadow) */
+.header-search-form {
+  flex: 1;
+  max-width: 580px;
+}
+
+.search-input-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-full);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  padding: 0.25rem 0.5rem 0.25rem 1.25rem;
+  transition: all 0.25s ease;
+}
+
+.search-input-pill:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.12);
+  background: #ffffff;
+}
+
+.search-icon {
+  color: #9ca3af;
+  flex-shrink: 0;
+  margin-right: 0.75rem;
+  transition: color 0.2s ease;
+}
+
+.search-input-pill:focus-within .search-icon {
+  color: var(--primary);
+}
+
+.header-search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.9375rem;
+  color: var(--text);
+  padding: 0.65rem 0;
+}
+
+.header-search-input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.search-submit-btn {
+  display: none;
+}
+
+/* Header Action Links (Wishlist, Cart, Account) */
+.header-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+  flex-shrink: 0;
+}
+
+.header-action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  position: relative;
+  min-width: 44px;
+}
+
+.header-action-item:hover {
+  color: var(--primary);
+}
+
+.header-action-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #1f2937;
+  transition: color 0.2s ease;
+}
+
+.header-action-item:hover .header-action-icon-wrap {
+  color: var(--primary);
+}
+
+/* Purple Notification Badge */
+.header-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  box-shadow: 0 2px 5px rgba(109, 40, 217, 0.4);
+}
+
+.header-action-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   MAIN CONTENT AREA
+   ========================================================================== */
+.app-main-content {
+  flex: 1;
+  padding: 1rem 2rem 3rem 2rem;
+  background-color: var(--background);
+}
+
+/* ==========================================================================
+   BUTTONS & ACCENTS
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-full);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  box-shadow: 0 6px 20px rgba(109, 40, 217, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: var(--accent-light);
+  color: var(--primary);
+}
+
+.btn-secondary:hover {
+  background-color: #ddd6fe;
+}
+
+.btn-outline {
+  background-color: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.btn-outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background-color: var(--primary-light);
+}
+
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+}
+
+.btn-lg {
+  padding: 0.9rem 2rem;
+  font-size: 1rem;
+}
+
+/* Arrow Pill Button */
+.btn-pill-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--primary);
+  color: #ffffff;
+  padding: 0.8rem 1.75rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.35);
+  transition: all 0.25s ease;
+}
+
+.btn-pill-arrow:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(109, 40, 217, 0.45);
+}
+
+/* ==========================================================================
+   INTERACTIVE MODALS (Feedback, Settings, Contact)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.modal-backdrop.active {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 520px;
+  box-shadow: var(--shadow-xl);
+  padding: 2.25rem;
+  position: relative;
+  transform: scale(0.95);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-backdrop.active .modal-card {
+  transform: scale(1);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  background: var(--accent-light);
+  color: var(--primary);
+}
+
+.modal-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.modal-desc {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+}
+
+/* Star Rating widget in feedback modal */
+.star-rating-select {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 1.75rem;
+  color: #cbd5e1;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.star-rating-select .star.selected,
+.star-rating-select .star.hovered {
+  color: #fbbf24;
+}
+
+/* ==========================================================================
+   NOTIFICATIONS / FLASH MESSAGES
+   ========================================================================== */
+.messages-container {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 400px;
+}
+
+.alert-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border-left: 4px solid var(--primary);
+  color: var(--text);
+  font-size: 0.9375rem;
+  animation: slideInRight 0.3s ease forwards;
+}
+
+.alert-toast.success {
+  border-left-color: var(--success);
+}
+
+.alert-toast.error {
+  border-left-color: var(--danger);
+}
+
+.alert-close {
+  cursor: pointer;
+  padding-left: 1rem;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

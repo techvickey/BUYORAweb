@@ -1,0 +1,473 @@
+/* ==========================================================================
+   BUYORA – Premium Home Page Stylesheet
+   Matching exact layout from reference theme (image.png)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. LUXURY DEPARTMENT REEL (Story Circles - Quick Visual Discovery)
+   ========================================================================== */
+.department-reel-section {
+  padding-top: 1rem;
+  padding-bottom: 0.75rem;
+}
+
+.department-reel-container {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.25rem 0.85rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  justify-content: space-between;
+}
+
+.department-reel-container::-webkit-scrollbar {
+  display: none;
+}
+
+.dept-reel-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dept-reel-item:hover {
+  transform: translateY(-4px);
+}
+
+.dept-avatar-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, rgba(201, 164, 92, 0.55) 0%, rgba(201, 164, 92, 0.12) 100%);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.dept-reel-item:hover .dept-avatar-ring {
+  background: linear-gradient(135deg, var(--color-champagne-gold) 0%, var(--color-luxury-gold) 100%);
+  box-shadow: 0 6px 18px rgba(201, 164, 92, 0.35);
+  transform: scale(1.06);
+}
+
+.dept-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.dept-avatar-all {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-deep-black);
+  color: var(--color-champagne-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dept-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-deep-black);
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.dept-reel-item:hover .dept-label {
+  color: var(--color-luxury-gold);
+}
+
+@media (max-width: 900px) {
+  .department-reel-container {
+    justify-content: flex-start;
+    gap: 1.25rem;
+  }
+  .dept-avatar-ring {
+    width: 60px;
+    height: 60px;
+  }
+  .dept-label {
+    font-size: 0.75rem;
+  }
+}
+
+/* ==========================================================================
+   2. PANORAMIC FULL-WIDTH HERO SECTION
+   ========================================================================== */
+.home-hero-section {
+  padding-top: 0.5rem;
+  padding-bottom: 2rem;
+}
+
+.hero-banner-container {
+  width: 100%;
+}
+
+.hero-banner-card {
+  width: 100%;
+  position: relative;
+  background-color: var(--color-deep-black);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 164, 92, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  min-height: 480px;
+}
+
+.hero-banner-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.hero-curated-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center right;
+  filter: brightness(0.92);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+.hero-banner-card:hover .hero-curated-img {
+  transform: scale(1.02);
+}
+
+.hero-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(11, 11, 13, 0.96) 0%, rgba(11, 11, 13, 0.88) 45%, rgba(11, 11, 13, 0.3) 80%, rgba(11, 11, 13, 0.05) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-banner-content {
+  position: relative;
+  z-index: 3;
+  padding: 3.5rem 3rem;
+  max-width: 530px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-eyebrow-trendy {
+  font-family: var(--font-luxury);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--color-champagne-gold);
+  text-transform: uppercase;
+  margin-bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero-eyebrow-trendy::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 1.5px;
+  background: var(--color-luxury-gold);
+}
+
+.hero-main-title {
+  font-family: var(--font-display);
+  font-size: 3.8rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin-bottom: 0.65rem;
+}
+
+.gold-gradient-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  background: linear-gradient(135deg, #F8E5B9 0%, #C9A45C 50%, #E4C47A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+.hero-subtitle-motto {
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #E2E8F0;
+  margin-bottom: 0.85rem;
+  letter-spacing: -0.01em;
+}
+
+.hero-desc-para {
+  font-size: 0.9375rem;
+  color: #A3A3A3;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+  max-width: 440px;
+}
+
+.hero-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-hero-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 2.2rem;
+  background: linear-gradient(135deg, var(--color-champagne-gold) 0%, var(--color-luxury-gold) 100%);
+  color: var(--color-deep-black);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius-full);
+  box-shadow: 0 6px 20px rgba(201, 164, 92, 0.4);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.btn-hero-gold:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.08);
+  box-shadow: 0 10px 28px rgba(201, 164, 92, 0.5);
+}
+
+.btn-hero-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.75rem;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.25s ease;
+  text-decoration: none;
+}
+
+.btn-hero-outline:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--color-champagne-gold);
+  color: var(--color-champagne-gold);
+}
+
+.hero-dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+.hero-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.hero-dot.active {
+  width: 26px;
+  border-radius: var(--radius-full);
+  background: var(--color-luxury-gold);
+}
+
+/* Slider Navigation Buttons */
+.hero-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(11, 11, 13, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(201, 164, 92, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.hero-nav-arrow.prev {
+  left: 20px;
+}
+
+.hero-nav-arrow.next {
+  right: 20px;
+}
+
+.hero-nav-arrow:hover {
+  background: var(--color-luxury-gold);
+  color: var(--color-deep-black);
+  border-color: var(--color-champagne-gold);
+  transform: translateY(-50%) scale(1.08);
+}
+
+@media (max-width: 1100px) {
+  .hero-split-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-category-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-main-title {
+    font-size: 2.6rem;
+  }
+  .hero-banner-card {
+    min-height: auto;
+    padding: 2.5rem 1.5rem;
+  }
+  .hero-banner-content {
+    padding: 0;
+    max-width: 100%;
+  }
+  .hero-banner-overlay {
+    background: linear-gradient(180deg, rgba(11, 11, 13, 0.94) 0%, rgba(11, 11, 13, 0.88) 100%);
+  }
+}
+
+/* 2. SECTION PROMO HIGHLIGHTS (Real Photography Luxury Split) */
+.promo-banner-split {
+  margin: 3.5rem 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.promo-banner-item {
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 260px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(201, 164, 92, 0.25);
+  background-color: var(--color-deep-black);
+}
+
+.promo-banner-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.promo-banner-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.85);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.promo-banner-item:hover .promo-banner-media img {
+  transform: scale(1.05);
+}
+
+.promo-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(11, 11, 13, 0.94) 0%, rgba(11, 11, 13, 0.8) 55%, rgba(11, 11, 13, 0.3) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.promo-banner-content {
+  position: relative;
+  z-index: 3;
+  padding: 2.75rem 2.5rem;
+  max-width: 440px;
+}
+
+.promo-tag {
+  font-family: var(--font-luxury);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-champagne-gold);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.promo-title {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FFFFFF;
+  margin-bottom: 0.75rem;
+}
+
+.promo-desc {
+  color: #CBD5E1;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin-bottom: 1.25rem;
+}
+
+.promo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-champagne-gold);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.promo-link:hover {
+  color: #FFFFFF;
+  transform: translateX(4px);
+}
+
+@media (max-width: 768px) {
+  .promo-banner-split {
+    grid-template-columns: 1fr;
+  }
+  .promo-banner-content {
+    padding: 2rem 1.5rem;
+  }
+}

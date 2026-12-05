@@ -1,0 +1,677 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}All Orders | BUYORA Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- 1. All Orders Heading -->
+<div class="orders-header-wrap">
+  <div class="orders-heading-group">
+    <h1 class="orders-main-title" id="allOrdersHeading">
+      <span>All Orders</span>
+      <span class="orders-count-pill" id="totalOrdersPill">{{ total_orders_count }} orders</span>
+    </h1>
+    <p class="orders-subtitle">Track, filter, update fulfillment, and manage customer orders across all payment channels.</p>
+  </div>
+  <div style="display: flex; gap: 0.75rem; align-items: center;">
+    <a href="{% url 'admin_orders' %}" class="btn-filter-reset" id="refreshOrdersBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 0.35rem;">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+      Refresh
+    </a>
+  </div>
+</div>
+
+<!-- 2, 3, 4, 5. Executive Orders Metric Cards (Total, Pending, Shipped, Delivered) -->
+<div class="orders-metrics-grid" id="ordersMetricsGrid">
+  
+  <!-- 2. Total Orders -->
+  <a href="{% url 'admin_orders' %}" class="orders-metric-card {% if not current_status and not search_query and not payment_method and not date_preset and not date_from %}active-filter{% endif %}" id="cardTotalOrders" title="View all orders">
+    <div class="orders-metric-icon indigo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="21" r="1"></circle>
+        <circle cx="20" cy="21" r="1"></circle>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      </svg>
+    </div>
+    <div class="orders-metric-info">
+      <span class="orders-metric-label">Total Orders</span>
+      <span class="orders-metric-value" id="valTotalOrders">{{ total_orders_count }}</span>
+      <span class="orders-metric-sub">All-time store orders</span>
+    </div>
+  </a>
+
+  <!-- 3. Pending Orders -->
+  <a href="{% url 'admin_orders' %}?status=Pending" class="orders-metric-card {% if current_status == 'Pending' %}active-filter{% endif %}" id="cardPendingOrders" title="Filter pending orders">
+    <div class="orders-metric-icon amber">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+    </div>
+    <div class="orders-metric-info">
+      <span class="orders-metric-label">Pending Orders</span>
+      <span class="orders-metric-value" id="valPendingOrders">{{ pending_orders_count }}</span>
+      <span class="orders-metric-sub">Awaiting confirmation</span>
+    </div>
+  </a>
+
+  <!-- 4. Shipped Orders -->
+  <a href="{% url 'admin_orders' %}?status=Shipped" class="orders-metric-card {% if current_status == 'Shipped' %}active-filter{% endif %}" id="cardShippedOrders" title="Filter shipped orders">
+    <div class="orders-metric-icon sky">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="1" y="3" width="15" height="13"></rect>
+        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+      </svg>
+    </div>
+    <div class="orders-metric-info">
+      <span class="orders-metric-label">Shipped Orders</span>
+      <span class="orders-metric-value" id="valShippedOrders">{{ shipped_orders_count }}</span>
+      <span class="orders-metric-sub">In transit to buyers</span>
+    </div>
+  </a>
+
+  <!-- 5. Delivered Orders -->
+  <a href="{% url 'admin_orders' %}?status=Delivered" class="orders-metric-card {% if current_status == 'Delivered' %}active-filter{% endif %}" id="cardDeliveredOrders" title="Filter delivered orders">
+    <div class="orders-metric-icon emerald">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+    </div>
+    <div class="orders-metric-info">
+      <span class="orders-metric-label">Delivered Orders</span>
+      <span class="orders-metric-value" id="valDeliveredOrders">{{ delivered_orders_count }}</span>
+      <span class="orders-metric-sub">Successfully completed</span>
+    </div>
+  </a>
+
+</div>
+
+<!-- 6, 7, 8, 9. Unified Search and Filter Toolbar -->
+<div class="orders-filter-card" id="ordersFilterCard">
+  <form method="GET" action="{% url 'admin_orders' %}" class="orders-filter-form" id="ordersFilterForm">
+    
+    <!-- Top Row: Search input -->
+    <div class="orders-filter-row-top">
+      <!-- 6. Search orders -->
+      <div class="orders-search-box">
+        <svg class="orders-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="search" 
+          name="q" 
+          id="ordersSearchInput"
+          value="{{ search_query|default:'' }}" 
+          placeholder="Search by Order ID (#NX-...), customer name, email, phone, city..." 
+          class="orders-search-input"
+        >
+      </div>
+
+      <!-- Quick Apply Button for Top Row -->
+      <button type="submit" class="btn-filter-apply" id="ordersSearchBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Search</span>
+      </button>
+
+      {% if search_query or current_status or payment_method or date_preset or date_from or date_to %}
+        <a href="{% url 'admin_orders' %}" class="btn-filter-reset" id="ordersResetBtn" title="Reset all applied filters">
+          Clear All
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Bottom Row: Status, Payment Method, and Date Filters -->
+    <div class="orders-filter-row-bottom">
+      
+      <!-- 7. Status Filter -->
+      <div class="orders-filter-group">
+        <label for="orderStatusFilter" class="orders-filter-label">Order Status</label>
+        <select name="status" id="orderStatusFilter" class="orders-select-control" onchange="document.getElementById('ordersFilterForm').submit()">
+          <option value="" {% if not current_status %}selected{% endif %}>All Statuses</option>
+          {% for st, label in status_choices %}
+            <option value="{{ st }}" {% if current_status == st %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- 8. Payment Method Filter -->
+      <div class="orders-filter-group">
+        <label for="orderPaymentFilter" class="orders-filter-label">Payment Method</label>
+        <select name="payment_method" id="orderPaymentFilter" class="orders-select-control" onchange="document.getElementById('ordersFilterForm').submit()">
+          <option value="" {% if not payment_method %}selected{% endif %}>All Payment Methods</option>
+          {% for pm in payment_methods %}
+            <option value="{{ pm }}" {% if payment_method == pm %}selected{% endif %}>{{ pm }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- 9. Date Filter (Quick Preset) -->
+      <div class="orders-filter-group">
+        <label for="orderDatePreset" class="orders-filter-label">Date Preset</label>
+        <select name="date_preset" id="orderDatePreset" class="orders-select-control" onchange="document.getElementById('ordersFilterForm').submit()">
+          <option value="" {% if not date_preset %}selected{% endif %}>All Time</option>
+          <option value="today" {% if date_preset == 'today' %}selected{% endif %}>Today</option>
+          <option value="yesterday" {% if date_preset == 'yesterday' %}selected{% endif %}>Yesterday</option>
+          <option value="last_7_days" {% if date_preset == 'last_7_days' %}selected{% endif %}>Last 7 Days</option>
+          <option value="this_month" {% if date_preset == 'this_month' %}selected{% endif %}>This Month</option>
+          <option value="last_30_days" {% if date_preset == 'last_30_days' %}selected{% endif %}>Last 30 Days</option>
+        </select>
+      </div>
+
+      <!-- 9. Date Filter (Custom Range From) -->
+      <div class="orders-filter-group">
+        <label for="orderDateFrom" class="orders-filter-label">From Date</label>
+        <input 
+          type="date" 
+          name="date_from" 
+          id="orderDateFrom" 
+          value="{{ date_from|default:'' }}" 
+          class="orders-date-input"
+          onchange="document.getElementById('orderDatePreset').value = ''; document.getElementById('ordersFilterForm').submit()"
+        >
+      </div>
+
+      <!-- 9. Date Filter (Custom Range To) -->
+      <div class="orders-filter-group">
+        <label for="orderDateTo" class="orders-filter-label">To Date</label>
+        <input 
+          type="date" 
+          name="date_to" 
+          id="orderDateTo" 
+          value="{{ date_to|default:'' }}" 
+          class="orders-date-input"
+          onchange="document.getElementById('orderDatePreset').value = ''; document.getElementById('ordersFilterForm').submit()"
+        >
+      </div>
+
+    </div>
+
+    <!-- Active Filters Feedback Tags -->
+    {% if search_query or current_status or payment_method or date_preset or date_from or date_to %}
+      <div class="orders-active-pills" id="activeFilterPills">
+        <span>Active Filters:</span>
+        {% if search_query %}
+          <span class="orders-chip">
+            Query: "{{ search_query }}"
+            <a href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if payment_method %}payment_method={{ payment_method }}&{% endif %}{% if date_preset %}date_preset={{ date_preset }}{% endif %}" class="orders-chip-remove">&times;</a>
+          </span>
+        {% endif %}
+        {% if current_status %}
+          <span class="orders-chip">
+            Status: {{ current_status }}
+            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if payment_method %}payment_method={{ payment_method }}&{% endif %}" class="orders-chip-remove">&times;</a>
+          </span>
+        {% endif %}
+        {% if payment_method %}
+          <span class="orders-chip">
+            Payment: {{ payment_method }}
+            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if current_status %}status={{ current_status }}&{% endif %}" class="orders-chip-remove">&times;</a>
+          </span>
+        {% endif %}
+        {% if date_preset %}
+          <span class="orders-chip">
+            Date: {{ date_preset|title }}
+            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if current_status %}status={{ current_status }}&{% endif %}" class="orders-chip-remove">&times;</a>
+          </span>
+        {% endif %}
+        {% if date_from or date_to %}
+          <span class="orders-chip">
+            Range: {{ date_from|default:'Start' }} &rarr; {{ date_to|default:'Now' }}
+            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if current_status %}status={{ current_status }}&{% endif %}" class="orders-chip-remove">&times;</a>
+          </span>
+        {% endif %}
+        <span style="margin-left: auto; font-weight: 600; color: var(--admin-primary);">
+          Showing {{ filtered_count }} matching orders
+        </span>
+      </div>
+    {% endif %}
+
+  </form>
+</div>
+
+<!-- 10. Orders Table Card -->
+<div class="orders-table-card" id="ordersTableCard">
+  <div class="orders-table-wrapper">
+    <table class="orders-table" id="ordersTable">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Date & Time</th>
+          <th>Customer Info</th>
+          <th>Items Ordered</th>
+          <th>Total Amount</th>
+          <th>Payment</th>
+          <th>Order Status</th>
+          <!-- 11. View Action Column -->
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr id="orderRow-{{ order.order_id }}">
+            
+            <!-- Order ID -->
+            <td>
+              <a 
+                href="javascript:void(0)" 
+                onclick="openOrderViewModal('{{ order.order_id }}')" 
+                class="order-id-link" 
+                title="Click to view order details"
+              >
+                #{{ order.order_id }}
+              </a>
+            </td>
+
+            <!-- Date & Time -->
+            <td>
+              <div style="font-weight: 600; color: var(--admin-text-main);">
+                {{ order.created_at|date:"d M Y" }}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.15rem;">
+                {{ order.created_at|date:"h:i A" }}
+              </div>
+            </td>
+
+            <!-- Customer Info -->
+            <td>
+              <div class="order-customer-cell">
+                <div class="order-customer-avatar">
+                  {{ order.customer_initial }}
+                </div>
+                <div>
+                  <div class="order-customer-name">{{ order.customer_name }}</div>
+                  <div class="order-customer-sub">{{ order.email }}</div>
+                  <div class="order-customer-sub">{{ order.phone }}{% if order.city %} &bull; {{ order.city }}{% endif %}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Items Ordered -->
+            <td>
+              <span class="order-items-badge">
+                {{ order.total_items }} item{{ order.total_items|pluralize }}
+              </span>
+              <div class="order-items-snippet" title="{% for item in order.items.all %}{{ item.quantity }}x {{ item.product_name }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+                {% for item in order.items.all %}
+                  {{ item.quantity }}x {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                  No items listed
+                {% endfor %}
+              </div>
+            </td>
+
+            <!-- Total Amount -->
+            <td>
+              <div style="font-weight: 800; color: var(--admin-text-main); font-size: 0.9375rem;">
+                {{ order.total_amount|inr }}
+              </div>
+            </td>
+
+            <!-- Payment Method & Status -->
+            <td>
+              <span class="badge-payment-method">
+                {{ order.payment_method }}
+              </span>
+              <span class="badge-payment-status {% if 'Cash' in order.payment_method and order.order_status != 'Delivered' %}pending{% else %}paid{% endif %}">
+                &bull; {{ order.payment_status }}
+              </span>
+            </td>
+
+            <!-- Order Status (Quick update dropdown) -->
+            <td>
+              <form action="{% url 'admin_update_order_status' order.order_id %}" method="POST" style="margin: 0;">
+                {% csrf_token %}
+                <select 
+                  name="order_status" 
+                  class="order-status-select {% if order.order_status == 'Pending' %}status-pending{% elif order.order_status == 'Confirmed' %}status-confirmed{% elif order.order_status == 'Processing' %}status-processing{% elif order.order_status == 'Shipped' %}status-shipped{% elif order.order_status == 'Delivered' %}status-delivered{% else %}status-cancelled{% endif %}"
+                  onchange="this.form.submit()"
+                  title="Change order status"
+                >
+                  {% for st, label in status_choices %}
+                    <option value="{{ st }}" {% if order.order_status == st %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+
+            <!-- 11. View Action Button -->
+            <td style="text-align: right;">
+              <button 
+                type="button" 
+                class="btn-order-view" 
+                id="btnViewOrder-{{ order.order_id }}"
+                onclick="openOrderViewModal('{{ order.order_id }}')" 
+                title="View full order details"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>View</span>
+              </button>
+
+              <!-- Embedded JSON Data for Instant Modal Population -->
+              <script type="application/json" id="order-json-{{ order.order_id }}">
+                {
+                  "order_id": "{{ order.order_id }}",
+                  "created_at": "{{ order.created_at|date:'d M Y, h:i A' }}",
+                  "customer_name": "{{ order.customer_name|escapejs }}",
+                  "email": "{{ order.email|escapejs }}",
+                  "phone": "{{ order.phone|escapejs }}",
+                  "address": "{{ order.address|escapejs }}",
+                  "city": "{{ order.city|escapejs }}",
+                  "state": "{{ order.state|escapejs }}",
+                  "pincode": "{{ order.pincode|escapejs }}",
+                  "total_amount": "{{ order.total_amount|inr }}",
+                  "payment_method": "{{ order.payment_method|escapejs }}",
+                  "payment_status": "{{ order.payment_status|escapejs }}",
+                  "order_status": "{{ order.order_status }}",
+                  "detail_url": "{% url 'order_detail' order.order_id %}",
+                  "update_url": "{% url 'admin_update_order_status' order.order_id %}",
+                  "items": [
+                    {% for item in order.items.all %}
+                    {
+                      "product_name": "{{ item.product_name|escapejs }}",
+                      "quantity": {{ item.quantity }},
+                      "price": "{{ item.price|inr }}",
+                      "subtotal": "{{ item.subtotal|inr }}"
+                    }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                  ]
+                }
+              </script>
+            </td>
+
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 3.5rem 1rem;">
+              <div style="max-width: 380px; margin: 0 auto;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="margin-bottom: 0.75rem;">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <div style="font-weight: 700; font-size: 1rem; color: var(--admin-text-main);">No orders found</div>
+                <p style="font-size: 0.8125rem; color: var(--admin-text-muted); margin-top: 0.35rem;">
+                  No orders match your active filter or search criteria. Try modifying your filter settings.
+                </p>
+                <div style="margin-top: 1rem;">
+                  <a href="{% url 'admin_orders' %}" class="btn-filter-apply">Reset All Filters</a>
+                </div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 12. Pagination Bar -->
+  {% if orders.paginator.num_pages > 1 or orders %}
+    <div class="orders-pagination-bar" id="ordersPaginationBar">
+      
+      <!-- Info text -->
+      <div class="orders-pagination-info" id="ordersPaginationInfo">
+        {% if orders %}
+          Showing <strong>{{ orders.start_index }}</strong> to <strong>{{ orders.end_index }}</strong> of <strong>{{ filtered_count }}</strong> orders
+        {% else %}
+          Showing 0 orders
+        {% endif %}
+      </div>
+
+      <!-- Navigation links -->
+      <div class="orders-pagination-links" id="ordersPaginationLinks">
+        
+        <!-- Previous Page -->
+        {% if orders.has_previous %}
+          <a 
+            href="?page={{ orders.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" 
+            class="orders-page-btn" 
+            id="ordersPrevPageBtn"
+            title="Previous Page"
+          >
+            &laquo; Prev
+          </a>
+        {% else %}
+          <span class="orders-page-btn disabled">&laquo; Prev</span>
+        {% endif %}
+
+        <!-- Page Numbers -->
+        {% for num in orders.paginator.page_range %}
+          {% if num == orders.number %}
+            <span class="orders-page-btn active">{{ num }}</span>
+          {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+            <a 
+              href="?page={{ num }}{% if querystring %}&{{ querystring }}{% endif %}" 
+              class="orders-page-btn"
+            >
+              {{ num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+
+        <!-- Next Page -->
+        {% if orders.has_next %}
+          <a 
+            href="?page={{ orders.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" 
+            class="orders-page-btn" 
+            id="ordersNextPageBtn"
+            title="Next Page"
+          >
+            Next &raquo;
+          </a>
+        {% else %}
+          <span class="orders-page-btn disabled">Next &raquo;</span>
+        {% endif %}
+
+      </div>
+
+    </div>
+  {% endif %}
+
+</div>
+
+<!-- 11. View Action: Order Details Interactive Modal -->
+<div class="order-modal-backdrop" id="orderViewModalBackdrop" onclick="handleModalBackdropClick(event)">
+  <div class="order-modal-card" id="orderViewModalCard">
+    
+    <!-- Modal Header -->
+    <div class="order-modal-header">
+      <div>
+        <h3 class="order-modal-title" id="modalOrderTitle">Order Details</h3>
+        <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.15rem;" id="modalOrderDate">
+          Placed on --
+        </div>
+      </div>
+      <button type="button" class="order-modal-close" onclick="closeOrderViewModal()" aria-label="Close modal">&times;</button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="order-modal-body">
+      
+      <!-- Customer & Shipping Information Grid -->
+      <div class="order-modal-grid-2">
+        
+        <div class="order-modal-box">
+          <div class="order-modal-section-title">Customer Details</div>
+          <div style="font-weight: 700; color: var(--admin-text-main);" id="modalCustomerName">--</div>
+          <div style="font-size: 0.8125rem; color: var(--admin-text-muted); margin-top: 0.2rem;" id="modalCustomerEmail">--</div>
+          <div style="font-size: 0.8125rem; color: var(--admin-text-muted); margin-top: 0.2rem;" id="modalCustomerPhone">--</div>
+        </div>
+
+        <div class="order-modal-box">
+          <div class="order-modal-section-title">Shipping Address</div>
+          <div style="font-size: 0.8125rem; color: var(--admin-text-main);" id="modalShippingAddress">--</div>
+          <div style="font-size: 0.8125rem; color: var(--admin-text-muted); margin-top: 0.2rem;" id="modalShippingCityState">--</div>
+        </div>
+
+      </div>
+
+      <!-- Payment & Status Box -->
+      <div class="order-modal-grid-2">
+        <div class="order-modal-box">
+          <div class="order-modal-section-title">Payment Info</div>
+          <div style="font-weight: 600; font-size: 0.875rem;" id="modalPaymentMethod">--</div>
+          <div style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.2rem;" id="modalPaymentStatus">--</div>
+        </div>
+        
+        <div class="order-modal-box">
+          <div class="order-modal-section-title">Update Fulfillment Status</div>
+          <form id="modalStatusForm" method="POST" action="">
+            {% csrf_token %}
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+              <select name="order_status" id="modalStatusSelect" class="orders-select-control" style="flex: 1;">
+                {% for st, label in status_choices %}
+                  <option value="{{ st }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn-filter-apply" style="height: 38px; padding: 0 0.85rem;">Update</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Ordered Items Table -->
+      <div>
+        <div class="order-modal-section-title">Ordered Items</div>
+        <div style="border: 1px solid var(--admin-border, #e2e8f0); border-radius: 8px; overflow: hidden;">
+          <table class="order-modal-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th style="text-align: center;">Qty</th>
+                <th style="text-align: right;">Unit Price</th>
+                <th style="text-align: right;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="modalItemsTableBody">
+              <!-- Dynamically rendered -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" style="text-align: right; font-weight: 700; padding: 0.75rem; border-top: 1px solid var(--admin-border, #e2e8f0);">Total Order Value:</td>
+                <td style="text-align: right; font-weight: 800; font-size: 1rem; color: var(--admin-primary, #4f46e5); padding: 0.75rem; border-top: 1px solid var(--admin-border, #e2e8f0);" id="modalOrderTotal">--</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="order-modal-footer">
+      <button type="button" class="btn-filter-reset" onclick="closeOrderViewModal()">Close</button>
+      <a href="#" id="modalDetailLink" class="btn-filter-apply" target="_blank" style="text-decoration: none;">
+        <span>Open Full Order Invoice &rarr;</span>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- JavaScript for Modal Interactivity -->
+<script>
+  function openOrderViewModal(orderId) {
+    var dataEl = document.getElementById('order-json-' + orderId);
+    if (!dataEl) return;
+    
+    try {
+      var data = JSON.parse(dataEl.textContent);
+      
+      // Populate Header
+      document.getElementById('modalOrderTitle').textContent = 'Order #' + data.order_id;
+      document.getElementById('modalOrderDate').textContent = 'Placed on ' + data.created_at;
+
+      // Populate Customer & Address
+      document.getElementById('modalCustomerName').textContent = data.customer_name;
+      document.getElementById('modalCustomerEmail').textContent = data.email;
+      document.getElementById('modalCustomerPhone').textContent = data.phone;
+      document.getElementById('modalShippingAddress').textContent = data.address;
+      document.getElementById('modalShippingCityState').textContent = (data.city || '') + ', ' + (data.state || '') + ' - ' + (data.pincode || '');
+
+      // Populate Payment & Status
+      document.getElementById('modalPaymentMethod').textContent = data.payment_method;
+      document.getElementById('modalPaymentStatus').textContent = 'Status: ' + data.payment_status;
+      document.getElementById('modalStatusSelect').value = data.order_status;
+      document.getElementById('modalStatusForm').action = data.update_url;
+
+      // Populate Items Table
+      var tbody = document.getElementById('modalItemsTableBody');
+      tbody.innerHTML = '';
+      if (data.items && data.items.length > 0) {
+        data.items.forEach(function(item) {
+          var tr = document.createElement('tr');
+          tr.innerHTML = 
+            '<td style="font-weight: 600; color: #0f172a;">' + escapeHtml(item.product_name) + '</td>' +
+            '<td style="text-align: center;">' + item.quantity + '</td>' +
+            '<td style="text-align: right; color: #64748b;">' + item.price + '</td>' +
+            '<td style="text-align: right; font-weight: 700; color: #0f172a;">' + item.subtotal + '</td>';
+          tbody.appendChild(tr);
+        });
+      } else {
+        var emptyTr = document.createElement('tr');
+        emptyTr.innerHTML = '<td colspan="4" style="text-align: center; color: #94a3b8; padding: 1rem;">No items listed</td>';
+        tbody.appendChild(emptyTr);
+      }
+
+      // Total
+      document.getElementById('modalOrderTotal').textContent = data.total_amount;
+      document.getElementById('modalDetailLink').href = data.detail_url;
+
+      // Show Backdrop
+      document.getElementById('orderViewModalBackdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    } catch(e) {
+      console.error('Error opening order view modal:', e);
+    }
+  }
+
+  function closeOrderViewModal() {
+    document.getElementById('orderViewModalBackdrop').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function handleModalBackdropClick(event) {
+    if (event.target === document.getElementById('orderViewModalBackdrop')) {
+      closeOrderViewModal();
+    }
+  }
+
+  // Close on Escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      closeOrderViewModal();
+    }
+  });
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+</script>
+
+{% endblock %}

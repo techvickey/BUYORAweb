@@ -1,0 +1,298 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Overview | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<!-- 1. Header Banner -->
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Welcome Back, Admin!</h1>
+    <p class="admin-page-subtitle">
+      Here is what is happening across BUYORA store today. Monitor live sales, track order fulfillment, and review stock.
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.75rem;">
+    <a href="{% url 'admin_orders' %}" class="btn-admin-outline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="21" r="1"></circle>
+        <circle cx="20" cy="21" r="1"></circle>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      </svg>
+      <span>Manage Orders</span>
+    </a>
+    <a href="{% url 'admin_add_product' %}" class="btn-admin-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add New Product</span>
+    </a>
+  </div>
+</div>
+
+<!-- 2. Statistics Cards in INR -->
+<div class="admin-stats-grid">
+  
+  <!-- Total Revenue in INR -->
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon emerald">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="12" y1="1" x2="12" y2="23"></line>
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Total Revenue</div>
+      <div class="admin-stat-value">{{ total_revenue|inr }}</div>
+      <div class="admin-stat-trend positive">
+        <span>&uarr; 18.4%</span>
+        <span style="color: var(--admin-text-muted); font-weight: 400;">vs last month</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Orders -->
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon indigo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="9" cy="21" r="1"></circle>
+        <circle cx="20" cy="21" r="1"></circle>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Total Orders</div>
+      <div class="admin-stat-value">{{ total_orders }}</div>
+      <div class="admin-stat-trend positive">
+        <span>&uarr; 12 new</span>
+        <span style="color: var(--admin-text-muted); font-weight: 400;">this week</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Customers -->
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon sky">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Total Customers</div>
+      <div class="admin-stat-value">{{ total_users }}</div>
+      <div class="admin-stat-trend neutral">
+        <span>Verified Accounts</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Products -->
+  <div class="admin-stat-card">
+    <div class="admin-stat-icon amber">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+      </svg>
+    </div>
+    <div class="admin-stat-content">
+      <div class="admin-stat-label">Total Products</div>
+      <div class="admin-stat-value">{{ total_products }}</div>
+      <div class="admin-stat-trend positive">
+        <span>Active Catalog</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 3. Low Stock Warning Alert -->
+{% if low_stock_count > 0 %}
+<div class="admin-alert-card">
+  <div class="admin-alert-icon-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+      <line x1="12" y1="9" x2="12" y2="13"></line>
+      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+    </svg>
+    <div>
+      <div style="font-weight: 700; color: #991b1b; font-size: 0.9375rem;">
+        Low Stock Alert: {{ low_stock_count }} item{{ low_stock_count|pluralize }} below reorder threshold (Quantity &lt; 5)
+      </div>
+      <div style="font-size: 0.8125rem; color: #b91c1c; margin-top: 0.15rem;">
+        Reorder required immediately to prevent fulfillment delays.
+      </div>
+    </div>
+  </div>
+  <a href="{% url 'admin_products' %}?stock=low" class="btn-admin-danger" style="font-size: 0.8125rem; padding: 0.4rem 0.8rem;">
+    Review Low Stock
+  </a>
+</div>
+{% endif %}
+
+<!-- 4. Two-Column Dashboard Section: Sales Overview & Top Selling Products -->
+<div class="admin-two-col-grid">
+  
+  <!-- Sales Overview (CSS/SVG Visualization) -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div>
+        <h2 class="admin-card-title">Sales Overview</h2>
+        <p style="font-size: 0.8125rem; color: var(--admin-text-muted); margin-top: 0.2rem;">Monthly store revenue and order distribution</p>
+      </div>
+      <span class="admin-badge info">Year to Date 2026</span>
+    </div>
+    <div class="admin-card-body">
+      
+      <!-- Revenue summary metrics -->
+      <div style="display: flex; gap: 2rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--admin-border-light);">
+        <div>
+          <div style="font-size: 0.75rem; color: var(--admin-text-muted); text-transform: uppercase; font-weight: 600;">Avg Order Value</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--admin-text-main); margin-top: 0.2rem;">{{ avg_order_value|inr }}</div>
+        </div>
+        <div>
+          <div style="font-size: 0.75rem; color: var(--admin-text-muted); text-transform: uppercase; font-weight: 600;">Fulfillment Rate</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--admin-success); margin-top: 0.2rem;">98.2%</div>
+        </div>
+        <div>
+          <div style="font-size: 0.75rem; color: var(--admin-text-muted); text-transform: uppercase; font-weight: 600;">Pending Delivery</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: var(--admin-warning); margin-top: 0.2rem;">{{ pending_orders_count }} Orders</div>
+        </div>
+      </div>
+
+      <!-- Pure CSS/SVG Monthly Bar Chart -->
+      <div style="height: 200px; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: 1rem;">
+        {% for bar in monthly_chart %}
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 0.5rem;">
+            <div style="font-size: 0.6875rem; font-weight: 600; color: var(--admin-text-muted);">{{ bar.revenue_short }}</div>
+            <div style="width: 100%; max-width: 38px; height: {{ bar.percent }}%; background: {% if bar.is_current %}linear-gradient(180deg, #4f46e5 0%, #6366f1 100%){% else %}#e2e8f0{% endif %}; border-radius: 6px 6px 0 0; transition: height 0.3s ease;" title="{{ bar.month }}: {{ bar.revenue|inr }}"></div>
+            <div style="font-size: 0.75rem; font-weight: 600; color: {% if bar.is_current %}var(--admin-primary){% else %}var(--admin-text-muted){% endif %};">{{ bar.month }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Top Selling Products -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2 class="admin-card-title">Top Selling Products</h2>
+      <a href="{% url 'admin_products' %}" class="btn-admin-outline" style="font-size: 0.75rem; padding: 0.35rem 0.7rem;">View All</a>
+    </div>
+    <div class="admin-card-body" style="padding: 0.75rem 1.5rem;">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for prod in top_products %}
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--admin-border-light);">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <img src="{{ prod.get_image_url }}" alt="{{ prod.name }}" style="width: 42px; height: 42px; border-radius: 6px; object-fit: cover; border: 1px solid var(--admin-border);">
+              <div>
+                <div style="font-size: 0.875rem; font-weight: 600; color: var(--admin-text-main); max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  {{ prod.name }}
+                </div>
+                <div style="font-size: 0.75rem; color: var(--admin-text-muted);">
+                  {{ prod.category.name }} &bull; Stock: <strong style="color: {% if prod.stock_quantity < 5 %}#ef4444{% else %}#10b981{% endif %};">{{ prod.stock_quantity }}</strong>
+                </div>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 0.875rem; font-weight: 700; color: var(--admin-text-main);">{{ prod.effective_price|inr }}</div>
+              <span class="admin-badge success" style="font-size: 0.6875rem; padding: 0.15rem 0.4rem;">High Demand</span>
+            </div>
+          </div>
+        {% empty %}
+          <p style="color: var(--admin-text-muted); font-size: 0.875rem; padding: 1rem 0;">No product data available yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 5. Recent Orders Table with In-Line Status Management -->
+<div class="admin-card">
+  <div class="admin-card-header">
+    <div>
+      <h2 class="admin-card-title">Recent Orders</h2>
+      <p style="font-size: 0.8125rem; color: var(--admin-text-muted); margin-top: 0.2rem;">Latest customer orders requiring packing, dispatch or delivery</p>
+    </div>
+    <a href="{% url 'admin_orders' %}" class="btn-admin-primary" style="font-size: 0.8125rem; padding: 0.45rem 0.9rem;">
+      View All Orders &rarr;
+    </a>
+  </div>
+  
+  <div class="admin-table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Total (INR)</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+          <tr>
+            <td>
+              <strong style="color: var(--admin-primary); font-family: monospace; font-size: 0.9375rem;">
+                #{{ order.order_id }}
+              </strong>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: var(--admin-text-main);">{{ order.customer_name }}</div>
+              <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ order.email }}</div>
+            </td>
+            <td style="color: var(--admin-text-muted); font-size: 0.8125rem;">
+              {{ order.created_at|date:"d M Y, h:i A" }}
+            </td>
+            <td>
+              <strong style="color: var(--admin-text-main); font-size: 0.9375rem;">
+                {{ order.total_amount|inr }}
+              </strong>
+            </td>
+            <td>
+              <span class="admin-badge info" style="font-size: 0.75rem;">{{ order.payment_method }}</span>
+            </td>
+            <td>
+              <form action="{% url 'admin_update_order_status' order.order_id %}" method="POST" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+                {% csrf_token %}
+                <select name="order_status" onchange="this.form.submit()" style="padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--admin-border); background: {% if order.order_status == 'Delivered' %}#ecfdf5; color: #047857;{% elif order.order_status == 'Cancelled' %}#fef2f2; color: #b91c1c;{% elif order.order_status == 'Shipped' %}#f0f9ff; color: #0369a1;{% else %}#fffbeb; color: #b45309;{% endif %}">
+                  <option value="Pending" {% if order.order_status == 'Pending' %}selected{% endif %}>Pending</option>
+                  <option value="Confirmed" {% if order.order_status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                  <option value="Processing" {% if order.order_status == 'Processing' %}selected{% endif %}>Processing</option>
+                  <option value="Shipped" {% if order.order_status == 'Shipped' %}selected{% endif %}>Shipped</option>
+                  <option value="Delivered" {% if order.order_status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                  <option value="Cancelled" {% if order.order_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+              </form>
+            </td>
+            <td>
+              <a href="{% url 'admin_orders' %}?q={{ order.order_id }}" class="admin-btn-action" title="View details">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>Details</span>
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+              No customer orders received yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

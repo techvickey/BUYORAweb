@@ -1,0 +1,151 @@
+{% extends "seller_dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Edit {{ product.name }} &bull; {{ company.name }} Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-pad" style="max-width: 900px;">
+  
+  <div style="font-size: 0.8125rem; color: #64748B; margin-bottom: 0.35rem;">
+    <a href="{% url 'seller_dashboard' %}" style="color: #64748B; text-decoration: none;">Seller Dashboard</a> &rsaquo; 
+    <a href="{% url 'seller_products' %}" style="color: #64748B; text-decoration: none;">My Products</a> &rsaquo; 
+    <span style="color: #0F172A; font-weight: 500;">Edit Product</span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <h1 style="font-size: 1.5rem; font-weight: 700; color: #0F172A; margin: 0;">
+      Edit Product: {{ product.name }}
+    </h1>
+    <a href="{% url 'product_detail' product.slug %}" target="_blank" style="font-size: 0.8125rem; color: #059669; font-weight: 600; text-decoration: underline;">
+      View Live on Storefront &rarr;
+    </a>
+  </div>
+
+  {% if form.errors %}
+    <div style="background: #FEE2E2; border: 1px solid #FECACA; color: #B91C1C; padding: 0.85rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.875rem;">
+      <strong>Please check the errors below:</strong>
+      <ul style="margin: 0.5rem 0 0 1rem; padding: 0;">
+        {% for field, errors in form.errors.items %}
+          {% for error in errors %}
+            <li>{{ field|title }}: {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+    <form action="{% url 'seller_edit_product' product.id %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Product Name -->
+      <div style="margin-bottom: 1.25rem;">
+        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+          Product Title *
+        </label>
+        {{ form.name }}
+      </div>
+
+      <!-- Category & Brand -->
+      <div class="dash-grid-2" style="margin-bottom: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Category *
+          </label>
+          <select name="category_id" class="form-select" required style="width: 100%; font-size: 0.875rem; padding: 0.6rem 0.75rem; border: 1px solid #CBD5E1; border-radius: 6px;">
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if product.category and product.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Brand Name
+          </label>
+          {{ form.brand }}
+        </div>
+      </div>
+
+      <!-- Price, Discount Price, Stock Quantity -->
+      <div class="dash-grid-3" style="margin-bottom: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Regular Price (₹) *
+          </label>
+          {{ form.price }}
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Discount Price (₹, optional)
+          </label>
+          {{ form.discount_price }}
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Stock Quantity *
+          </label>
+          {{ form.stock_quantity }}
+        </div>
+      </div>
+
+      <!-- Material & Status -->
+      <div class="dash-grid-2" style="margin-bottom: 1.25rem;">
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Material / Specifications
+          </label>
+          {{ form.material }}
+        </div>
+
+        <div>
+          <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+            Publication Status *
+          </label>
+          {{ form.status }}
+        </div>
+      </div>
+
+      <!-- Image Preview & URL -->
+      <div style="margin-bottom: 1.25rem;">
+        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+          Primary Image URL
+        </label>
+        <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <img src="{{ product.get_image_url }}" alt="{{ product.name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid #CBD5E1; flex-shrink: 0;">
+          <div style="flex: 1; min-width: 200px;">
+            {{ form.image_url }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div style="margin-bottom: 1.5rem;">
+        <label style="display: block; font-size: 0.8125rem; font-weight: 600; color: #334155; margin-bottom: 0.35rem;">
+          Detailed Description *
+        </label>
+        {{ form.description }}
+      </div>
+
+      <!-- Product-Specific Details & Technical Specifications -->
+      {% include "partials/product_specs_editor.html" %}
+
+      <!-- Product Colour Variants (Individual Colour Images, SKU, Stock & Price) -->
+      {% include "partials/colour_variants_editor.html" %}
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button type="submit" style="background: #059669; color: #FFFFFF; font-weight: 600; font-size: 0.875rem; padding: 0.7rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">
+          Save Changes
+        </button>
+        <a href="{% url 'seller_products' %}" style="background: #F1F5F9; color: #475569; font-weight: 500; font-size: 0.875rem; padding: 0.7rem 1.25rem; border-radius: 8px; text-decoration: none;">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

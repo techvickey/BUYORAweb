@@ -1,0 +1,961 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Account Dossier &amp; Preferences | BUYORA{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="account-wrapper">
+
+  <!-- Breadcrumb Navigation -->
+  <nav class="account-breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}">Home</a>
+    <span class="sep">&rsaquo;</span>
+    <span class="current">Client Account &amp; Preferences</span>
+  </nav>
+
+  <!-- ========================================================================
+       1. EXECUTIVE CLIENT HERO HEADER
+       Noir backdrop, hairline gold perimeter, medallion monogram
+       ======================================================================== -->
+  <header class="account-hero-card" aria-label="Client Profile Overview">
+    <div class="account-hero-flex">
+      
+      <!-- Identity & Tier Details -->
+      <div class="account-hero-identity">
+        <div class="account-avatar-medallion" aria-hidden="true">
+          {{ user.first_name|default:user.email|slice:":1"|upper }}
+        </div>
+        <div class="account-identity-meta">
+          <div class="account-tier-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>BUYORA Verified Member</span>
+          </div>
+          <h1 class="account-client-name" id="profile-header-name">
+            {% if user.first_name or user.last_name %}
+              {{ user.first_name }} {{ user.last_name|default:'' }}
+            {% else %}
+              {{ user.email }}
+            {% endif %}
+          </h1>
+          <div class="account-client-email">{{ user.email }}</div>
+          <div class="account-client-security">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+            <span>Secured Session &bull; Member since {{ user.date_joined|date:"F Y" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Navigation -->
+      <div class="account-hero-actions">
+        <a href="{% url 'orders_list' %}" class="btn-acc-gold-outline" id="heroOrdersBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <span>Orders ({{ recent_orders|length }})</span>
+        </a>
+        <a href="{% url 'wishlist' %}" class="btn-acc-gold-outline" id="heroWishlistBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>Wishlist ({{ wishlist_count }})</span>
+        </a>
+        <a href="{% url 'logout' %}" class="btn-acc-signout" title="Sign out of your session">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sign Out</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. METRICS SNAPSHOT BAR (4 Metrics)
+       ======================================================================== -->
+  <section class="account-metrics-grid" aria-label="Account Metrics">
+    <!-- Orders Placed -->
+    <div class="account-metric-card">
+      <div class="account-metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+      </div>
+      <div class="account-metric-data">
+        <span class="account-metric-label">Total Acquisitions</span>
+        <span class="account-metric-val">{{ recent_orders|length }}</span>
+      </div>
+    </div>
+
+    <!-- Wishlist Curations -->
+    <div class="account-metric-card">
+      <div class="account-metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </div>
+      <div class="account-metric-data">
+        <span class="account-metric-label">Saved Wishlist</span>
+        <span class="account-metric-val">{{ wishlist_count }}</span>
+      </div>
+    </div>
+
+    <!-- Default Hub -->
+    <div class="account-metric-card">
+      <div class="account-metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+      </div>
+      <div class="account-metric-data">
+        <span class="account-metric-label">Delivery Hub</span>
+        <span class="account-metric-val" id="metric-city-val">
+          {{ profile.city|default:"Not Configured" }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Security Tier -->
+    <div class="account-metric-card">
+      <div class="account-metric-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div class="account-metric-data">
+        <span class="account-metric-label">Client Verification</span>
+        <span class="account-metric-val" style="font-size: 1.15rem; color: #10B981;">Verified OTP</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       3. TWO-COLUMN DASHBOARD GRID
+       Left: Personal & Shipping Dossier (View / Edit / Empty)
+       Right: Recent Acquisitions & White Glove Concierge
+       ======================================================================== -->
+  <div class="account-main-grid">
+
+    <!-- LEFT COLUMN: PERSONAL & SHIPPING DOSSIER -->
+    <div class="luxury-content-card" id="personal-info-section">
+      
+      <!-- Card Header -->
+      <div class="card-header-bar">
+        <div class="card-header-titles">
+          <span class="card-header-eyebrow">Client Credentials</span>
+          <h2 class="card-header-title">Personal &amp; Delivery Dossier</h2>
+        </div>
+
+        <!-- Edit Button (Shown only when info exists in View Mode) -->
+        <button 
+          type="button" 
+          id="btn-edit-personal-info" 
+          class="btn-edit-luxury" 
+          style="{% if not has_saved_info %}display: none;{% endif %}"
+          aria-label="Edit personal and delivery coordinates"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>Edit Coordinates</span>
+        </button>
+      </div>
+
+      <!-- A. VIEW MODE: Read-Only Information Dossier -->
+      <div 
+        id="saved-info-card" 
+        style="{% if not has_saved_info %}display: none;{% endif %}"
+      >
+        <div class="dossier-grid">
+          
+          <!-- Full Name -->
+          <div class="dossier-item">
+            <span class="dossier-label">Recipient Full Name</span>
+            <div class="dossier-value" id="display-full-name">
+              {% if user.first_name or user.last_name %}
+                {{ user.first_name }} {{ user.last_name|default:'' }}
+              {% else %}
+                <span class="is-empty">Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Contact Phone -->
+          <div class="dossier-item">
+            <span class="dossier-label">Contact Telephone</span>
+            <div class="dossier-value" id="display-phone">
+              {% if profile.phone %}
+                {{ profile.phone }}
+              {% else %}
+                <span class="is-empty">Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Primary Email -->
+          <div class="dossier-item">
+            <span class="dossier-label">Primary Email ID</span>
+            <div class="dossier-value">{{ user.email }}</div>
+          </div>
+
+          <!-- Destination City & State -->
+          <div class="dossier-item">
+            <span class="dossier-label">City, State &amp; PIN</span>
+            <div class="dossier-value" id="display-city-state-pin">
+              {% if profile.city or profile.state or profile.pincode %}
+                {{ profile.city }}{% if profile.city and profile.state %}, {% endif %}{{ profile.state }}{% if profile.pincode %} &mdash; {{ profile.pincode }}{% endif %}
+              {% else %}
+                <span class="is-empty">Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Full Street Address -->
+          <div class="dossier-item span-full">
+            <span class="dossier-label">Default Shipping Destination</span>
+            <div class="dossier-value" id="display-street-address">
+              {% if profile.address %}
+                {{ profile.address }}
+              {% else %}
+                <span class="is-empty">Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- B. FIRST-TIME EMPTY STATE (When no address is saved yet) -->
+      <div 
+        id="empty-info-card" 
+        class="dossier-empty-state"
+        style="{% if has_saved_info %}display: none;{% endif %}"
+      >
+        <div class="empty-state-gold-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </div>
+        <h3 class="empty-state-heading">Bespoke Delivery Coordinates</h3>
+        <p class="empty-state-copy">
+          Add your default residential or business shipping address for seamless single-click checkouts and priority dispatch.
+        </p>
+        <button 
+          type="button" 
+          id="btn-add-personal-info" 
+          class="btn-luxury-save"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Configure Address Coordinates</span>
+        </button>
+      </div>
+
+      <!-- C. EDIT MODE: Haute Form (Hidden by default) -->
+      <div 
+        id="personal-info-form-wrap" 
+        style="display: none;"
+      >
+        <form id="profile-info-form" action="{% url 'profile' %}" method="POST" novalidate>
+          {% csrf_token %}
+
+          <!-- Name Row -->
+          <div class="form-luxury-grid">
+            <div class="form-group-luxury">
+              <label class="form-label-luxury" for="id_first_name">
+                <span>First Name</span>
+                <span class="required-star">*</span>
+              </label>
+              {{ form.first_name }}
+              <div class="form-field-error" id="error_first_name"></div>
+            </div>
+            
+            <div class="form-group-luxury">
+              <label class="form-label-luxury" for="id_last_name">
+                <span>Last Name</span>
+                <span class="required-star">*</span>
+              </label>
+              {{ form.last_name }}
+              <div class="form-field-error" id="error_last_name"></div>
+            </div>
+          </div>
+
+          <!-- Phone Number -->
+          <div class="form-group-luxury">
+            <label class="form-label-luxury" for="id_phone">
+              <span>Contact Telephone</span>
+              <span class="required-star">*</span>
+            </label>
+            {{ form.phone }}
+            <span class="form-hint-text">Used for priority courier dispatch and delivery verification SMS.</span>
+            <div class="form-field-error" id="error_phone"></div>
+          </div>
+
+          <!-- Street Address -->
+          <div class="form-group-luxury">
+            <label class="form-label-luxury" for="id_address">
+              <span>Street Address / Penthouse / Suite</span>
+              <span class="required-star">*</span>
+            </label>
+            {{ form.address }}
+            <div class="form-field-error" id="error_address"></div>
+          </div>
+
+          <!-- Location Row: City & State (Two spacious balanced columns) -->
+          <div class="form-luxury-grid location-grid">
+            <div class="form-group-luxury">
+              <div class="form-label-luxury">
+                <label for="id_city"><span>City</span><span class="required-star">*</span></label>
+                <span class="form-field-badge">AI Auto-Suggest</span>
+              </div>
+              <div class="autocomplete-wrapper">
+                {{ form.city }}
+                <div class="input-icon-right" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+              </div>
+              <div class="form-field-error" id="error_city"></div>
+            </div>
+
+            <div class="form-group-luxury">
+              <div class="form-label-luxury">
+                <label for="id_state"><span>State / Province</span><span class="required-star">*</span></label>
+                <span class="form-field-badge-subtle">Auto-filled</span>
+              </div>
+              <div class="autocomplete-wrapper">
+                {{ form.state }}
+                <div class="input-icon-right" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                    <line x1="8" y1="2" x2="8" y2="18"></line>
+                    <line x1="16" y1="6" x2="16" y2="22"></line>
+                  </svg>
+                </div>
+              </div>
+              <div class="auto-fill-notice" id="notice_state" style="display: none;"></div>
+              <div class="form-field-error" id="error_state"></div>
+            </div>
+          </div>
+
+          <!-- PIN Code & Country Row -->
+          <div class="form-luxury-grid location-grid">
+            <div class="form-group-luxury">
+              <div class="form-label-luxury">
+                <label for="id_pincode"><span>PIN / Postal Code</span><span class="required-star">*</span></label>
+                <span class="form-field-hint-code">6-digit PIN</span>
+              </div>
+              <div class="input-wrapper-luxury">
+                {{ form.pincode }}
+                <div class="input-icon-right" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <line x1="7" y1="8" x2="17" y2="8"></line>
+                    <line x1="7" y1="12" x2="17" y2="12"></line>
+                    <line x1="7" y1="16" x2="13" y2="16"></line>
+                  </svg>
+                </div>
+              </div>
+              <div class="form-field-error" id="error_pincode"></div>
+            </div>
+
+            <div class="form-group-luxury">
+              <div class="form-label-luxury">
+                <span>Country / Region</span>
+                <span class="country-status-tag">Priority Courier</span>
+              </div>
+              <div class="country-display-field">
+                <span class="country-flag-icon">🇮🇳</span>
+                <span class="country-name-text">India (Domestic Express Dispatch)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Master Error Banner -->
+          <div id="form-error-alert" class="form-alert-banner"></div>
+
+          <!-- Form Actions -->
+          <div class="form-actions-luxury">
+            <button 
+              type="button" 
+              id="btn-cancel-personal-info" 
+              class="btn-luxury-cancel"
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit" 
+              id="btn-save-personal-info" 
+              class="btn-luxury-save"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span>Save Coordinates</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: RECENT ORDERS & CONCIERGE -->
+    <div>
+      
+      <!-- Recent Order Activity Card -->
+      <div class="luxury-content-card">
+        <div class="card-header-bar">
+          <div class="card-header-titles">
+            <span class="card-header-eyebrow">Order History</span>
+            <h2 class="card-header-title">Recent Acquisitions</h2>
+          </div>
+          <a href="{% url 'orders_list' %}" class="order-detail-link" style="font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase;">
+            <span>View All</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        {% if recent_orders %}
+          <div class="orders-preview-list">
+            {% for ord in recent_orders %}
+              <div class="order-preview-item">
+                <div class="order-preview-top">
+                  <span class="order-ref-id">#{{ ord.order_id }}</span>
+                  <span class="order-placed-date">{{ ord.created_at|date:"M j, Y" }}</span>
+                </div>
+                <div class="order-preview-details">
+                  <span class="order-total-price">{{ ord.total_amount|inr }}</span>
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span class="order-status-badge status-{{ ord.order_status|lower }}">
+                      {{ ord.order_status }}
+                    </span>
+                    <a href="{% url 'order_detail' ord.order_id %}" class="order-detail-link">
+                      <span>Track</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div style="text-align: center; padding: 2rem 1rem;">
+            <p style="font-size: 0.875rem; color: var(--acc-text-muted); margin-bottom: 1.25rem;">
+              No acquisitions logged yet. Explore our curated collections.
+            </p>
+            <a href="{% url 'product_list' %}" class="btn-acc-gold-outline" style="color: #141416; background: var(--acc-surface-subtle);">
+              Browse Catalog
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- NEXORA Concierge Privilege Card -->
+      <div class="concierge-privilege-card">
+        <div class="concierge-header">
+          <div class="concierge-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <h3 class="concierge-title">Client Privileges</h3>
+        </div>
+        <p class="concierge-text">
+          As a registered BUYORA customer, your orders receive secure packaging, fast priority shipping, and dedicated 24/7 assistance.
+        </p>
+        <ul class="concierge-perks">
+          <li class="concierge-perk-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>100% Certified Authentic Curations</span>
+          </li>
+          <li class="concierge-perk-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Discreet Temperature-Controlled Packaging</span>
+          </li>
+          <li class="concierge-perk-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Seamless Doorstep Payment &amp; Exchanges</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  'use strict';
+
+  // Section & Cards
+  const savedCard = document.getElementById('saved-info-card');
+  const emptyCard = document.getElementById('empty-info-card');
+  const formWrap = document.getElementById('personal-info-form-wrap');
+  const editBtn = document.getElementById('btn-edit-personal-info');
+  const addBtn = document.getElementById('btn-add-personal-info');
+  const cancelBtn = document.getElementById('btn-cancel-personal-info');
+  const saveBtn = document.getElementById('btn-save-personal-info');
+  const form = document.getElementById('profile-info-form');
+  const errorAlert = document.getElementById('form-error-alert');
+
+  // Display Fields
+  const displayFullName = document.getElementById('display-full-name');
+  const displayPhone = document.getElementById('display-phone');
+  const displayAddress = document.getElementById('display-street-address');
+  const displayCityStatePin = document.getElementById('display-city-state-pin');
+  const profileHeaderName = document.getElementById('profile-header-name');
+  const metricCityVal = document.getElementById('metric-city-val');
+
+  // Form Inputs
+  const firstNameInput = form ? form.querySelector('[name="first_name"]') : null;
+  const lastNameInput = form ? form.querySelector('[name="last_name"]') : null;
+  const phoneInput = form ? form.querySelector('[name="phone"]') : null;
+  const addressInput = form ? form.querySelector('[name="address"]') : null;
+  const cityInput = form ? form.querySelector('[name="city"]') : null;
+  const stateInput = form ? form.querySelector('[name="state"]') : null;
+  const pincodeInput = form ? form.querySelector('[name="pincode"]') : null;
+
+  const allInputs = [firstNameInput, lastNameInput, phoneInput, addressInput, cityInput, stateInput, pincodeInput].filter(Boolean);
+
+  // Track if user has saved info
+  let hasSavedInfo = {{ has_saved_info|yesno:"true,false" }};
+
+  // CSRF Token Helper
+  function getCsrfToken() {
+    const metaToken = document.querySelector('meta[name="csrf-token"]');
+    if (metaToken && metaToken.getAttribute('content')) {
+      return metaToken.getAttribute('content');
+    }
+    const inputToken = document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (inputToken && inputToken.value) {
+      return inputToken.value;
+    }
+    const cookieMatch = document.cookie.match(/csrftoken=([^;]+)/);
+    return cookieMatch ? cookieMatch[1] : '';
+  }
+
+  // Snapshot cache to restore values when canceling
+  let savedSnapshot = {
+    firstName: firstNameInput ? firstNameInput.value : '',
+    lastName: lastNameInput ? lastNameInput.value : '',
+    phone: phoneInput ? phoneInput.value : '',
+    address: addressInput ? addressInput.value : '',
+    city: cityInput ? cityInput.value : '',
+    state: stateInput ? stateInput.value : '',
+    pincode: pincodeInput ? pincodeInput.value : ''
+  };
+
+  function updateSnapshot() {
+    savedSnapshot = {
+      firstName: firstNameInput ? firstNameInput.value : '',
+      lastName: lastNameInput ? lastNameInput.value : '',
+      phone: phoneInput ? phoneInput.value : '',
+      address: addressInput ? addressInput.value : '',
+      city: cityInput ? cityInput.value : '',
+      state: stateInput ? stateInput.value : '',
+      pincode: pincodeInput ? pincodeInput.value : ''
+    };
+  }
+
+  function restoreSnapshot() {
+    if (firstNameInput) firstNameInput.value = savedSnapshot.firstName;
+    if (lastNameInput) lastNameInput.value = savedSnapshot.lastName;
+    if (phoneInput) phoneInput.value = savedSnapshot.phone;
+    if (addressInput) addressInput.value = savedSnapshot.address;
+    if (cityInput) cityInput.value = savedSnapshot.city;
+    if (stateInput) stateInput.value = savedSnapshot.state;
+    if (pincodeInput) pincodeInput.value = savedSnapshot.pincode;
+  }
+
+  // Error clearing & display
+  function clearAllErrors() {
+    if (errorAlert) {
+      errorAlert.style.display = 'none';
+      errorAlert.textContent = '';
+    }
+    if (form) {
+      const errorElements = form.querySelectorAll('.form-field-error, .field-error-msg');
+      errorElements.forEach(function(el) {
+        el.style.display = 'none';
+        el.textContent = '';
+      });
+      allInputs.forEach(function(inp) {
+        inp.style.borderColor = '';
+        inp.style.boxShadow = '';
+      });
+    }
+  }
+
+  function setFieldError(fieldName, msg) {
+    const errEl = document.getElementById('error_' + fieldName);
+    const inputEl = form ? form.querySelector('[name="' + fieldName + '"]') : null;
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    }
+    if (inputEl) {
+      inputEl.style.borderColor = '#DC2626';
+      inputEl.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.15)';
+    }
+  }
+
+  // Clear errors dynamically on input
+  allInputs.forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      const fieldName = this.getAttribute('name');
+      const errEl = document.getElementById('error_' + fieldName);
+      if (errEl) {
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+      }
+      this.style.borderColor = '';
+      this.style.boxShadow = '';
+      if (errorAlert) {
+        errorAlert.style.display = 'none';
+        errorAlert.textContent = '';
+      }
+    });
+  });
+
+  // Client-side Validation
+  function validateForm() {
+    clearAllErrors();
+    let isValid = true;
+    let firstInvalidInput = null;
+
+    // First Name
+    const firstName = firstNameInput ? firstNameInput.value.trim() : '';
+    if (!firstName) {
+      setFieldError('first_name', 'First name is required.');
+      if (!firstInvalidInput) firstInvalidInput = firstNameInput;
+      isValid = false;
+    } else if (firstName.length < 2) {
+      setFieldError('first_name', 'First name must be at least 2 characters.');
+      if (!firstInvalidInput) firstInvalidInput = firstNameInput;
+      isValid = false;
+    }
+
+    // Last Name
+    const lastName = lastNameInput ? lastNameInput.value.trim() : '';
+    if (!lastName) {
+      setFieldError('last_name', 'Last name is required.');
+      if (!firstInvalidInput) firstInvalidInput = lastNameInput;
+      isValid = false;
+    }
+
+    // Phone Number (Indian mobile validation)
+    const phone = phoneInput ? phoneInput.value.trim() : '';
+    const cleanPhone = phone.replace(/[\s\-\(\)]/g, '').replace(/^\+91/, '').replace(/^0/, '');
+    if (!phone) {
+      setFieldError('phone', 'Phone number is required.');
+      if (!firstInvalidInput) firstInvalidInput = phoneInput;
+      isValid = false;
+    } else if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setFieldError('phone', 'Please enter a valid 10-digit Indian mobile number (e.g., 9876543210).');
+      if (!firstInvalidInput) firstInvalidInput = phoneInput;
+      isValid = false;
+    }
+
+    // Street Address
+    const address = addressInput ? addressInput.value.trim() : '';
+    if (!address) {
+      setFieldError('address', 'Street address is required.');
+      if (!firstInvalidInput) firstInvalidInput = addressInput;
+      isValid = false;
+    } else if (address.length < 5) {
+      setFieldError('address', 'Please provide a complete street address (minimum 5 characters).');
+      if (!firstInvalidInput) firstInvalidInput = addressInput;
+      isValid = false;
+    }
+
+    // City
+    const city = cityInput ? cityInput.value.trim() : '';
+    if (!city) {
+      setFieldError('city', 'City is required.');
+      if (!firstInvalidInput) firstInvalidInput = cityInput;
+      isValid = false;
+    } else if (city.length < 2) {
+      setFieldError('city', 'Please enter a valid city name.');
+      if (!firstInvalidInput) firstInvalidInput = cityInput;
+      isValid = false;
+    }
+
+    // State
+    const state = stateInput ? stateInput.value.trim() : '';
+    if (!state) {
+      setFieldError('state', 'State / Province is required.');
+      if (!firstInvalidInput) firstInvalidInput = stateInput;
+      isValid = false;
+    } else if (state.length < 2) {
+      setFieldError('state', 'Please enter a valid state / province.');
+      if (!firstInvalidInput) firstInvalidInput = stateInput;
+      isValid = false;
+    }
+
+    // PIN Code (6-digit Indian postal code)
+    const pincode = pincodeInput ? pincodeInput.value.trim().replace(/\s/g, '') : '';
+    if (!pincode) {
+      setFieldError('pincode', 'PIN / Postal code is required.');
+      if (!firstInvalidInput) firstInvalidInput = pincodeInput;
+      isValid = false;
+    } else if (!/^[1-9][0-9]{5}$/.test(pincode)) {
+      setFieldError('pincode', 'Please enter a valid 6-digit Indian PIN code (e.g., 560001).');
+      if (!firstInvalidInput) firstInvalidInput = pincodeInput;
+      isValid = false;
+    }
+
+    if (!isValid && firstInvalidInput) {
+      firstInvalidInput.focus();
+    }
+
+    return isValid;
+  }
+
+  // Open Edit Mode
+  function openEditMode(isNew) {
+    clearAllErrors();
+
+    // Hide read-only and empty cards
+    if (savedCard) savedCard.style.display = 'none';
+    if (emptyCard) emptyCard.style.display = 'none';
+    if (editBtn) editBtn.style.display = 'none';
+
+    // Show editable form
+    if (formWrap) formWrap.style.display = 'block';
+
+    if (saveBtn) {
+      saveBtn.querySelector('span').textContent = isNew ? 'Save Coordinates' : 'Save Changes';
+    }
+
+    if (firstNameInput) {
+      firstNameInput.focus();
+    }
+
+    if (window.NexoraLocation && typeof window.NexoraLocation.init === 'function') {
+      window.NexoraLocation.init();
+    }
+  }
+
+  // Close Edit Mode & Return to View Mode
+  function closeEditMode() {
+    clearAllErrors();
+
+    // Hide form completely
+    if (formWrap) formWrap.style.display = 'none';
+
+    if (hasSavedInfo) {
+      if (savedCard) savedCard.style.display = 'block';
+      if (emptyCard) emptyCard.style.display = 'none';
+      if (editBtn) editBtn.style.display = 'inline-flex';
+    } else {
+      if (savedCard) savedCard.style.display = 'none';
+      if (emptyCard) emptyCard.style.display = 'block';
+      if (editBtn) editBtn.style.display = 'none';
+    }
+  }
+
+  // 1. Edit Button Click
+  if (editBtn) {
+    editBtn.addEventListener('click', function() {
+      openEditMode(false);
+    });
+  }
+
+  // 2. Add Personal Information Click (First-Time User)
+  if (addBtn) {
+    addBtn.addEventListener('click', function() {
+      openEditMode(true);
+    });
+  }
+
+  // 3. Cancel Button Click
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', function() {
+      restoreSnapshot();
+      closeEditMode();
+    });
+  }
+
+  // 4. Form Submit (Save Changes / Save Information)
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      // Perform client-side validation first
+      if (!validateForm()) {
+        return;
+      }
+
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.querySelector('span').textContent = 'Updating...';
+      }
+
+      const csrfToken = getCsrfToken();
+      const formData = new FormData(form);
+      const targetUrl = form.getAttribute('action') || '/profile/';
+
+      fetch(targetUrl, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRFToken': csrfToken,
+          'Accept': 'application/json'
+        },
+        credentials: 'same-origin',
+        body: formData
+      })
+      .then(async function(res) {
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (jsonErr) {
+          data = null;
+        }
+
+        if (!res.ok) {
+          let errorMsg = 'Unable to save personal information.';
+          if (res.status === 400) {
+            errorMsg = (data && data.message) || 'Please check the entered information.';
+          } else if (res.status === 401) {
+            errorMsg = (data && data.message) || 'Your session has expired. Please log in again.';
+            setTimeout(function() {
+              window.location.href = '/login/?next=' + encodeURIComponent(window.location.pathname);
+            }, 1800);
+          } else if (res.status === 403) {
+            errorMsg = (data && data.message) || 'Permission denied. Please refresh and try again.';
+          } else if (res.status === 404) {
+            errorMsg = (data && data.message) || 'Profile service not found.';
+          } else if (res.status >= 500) {
+            errorMsg = (data && data.message) || 'Unable to save your information right now. Please try again.';
+          } else if (data && data.message) {
+            errorMsg = data.message;
+          }
+
+          const customErr = new Error(errorMsg);
+          customErr.status = res.status;
+          customErr.data = data;
+          throw customErr;
+        }
+
+        return data;
+      })
+      .then(function(data) {
+        if (data && data.success) {
+          const d = data.data;
+
+          // Update View Mode elements
+          if (displayFullName) {
+            displayFullName.textContent = d.full_name || 'Not provided';
+          }
+          if (profileHeaderName && d.full_name) {
+            profileHeaderName.textContent = d.full_name;
+          }
+          if (displayPhone) {
+            displayPhone.textContent = d.phone || 'Not provided';
+          }
+          if (displayAddress) {
+            displayAddress.textContent = d.address || 'Not provided';
+          }
+          if (displayCityStatePin) {
+            displayCityStatePin.textContent = d.city_state_pin || 'Not provided';
+          }
+          if (metricCityVal) {
+            metricCityVal.textContent = d.city || 'Not Configured';
+          }
+
+          // Mark that information is saved
+          hasSavedInfo = d.has_saved_info;
+          updateSnapshot();
+
+          // Rule: Exit edit mode, hide form completely, display saved card
+          closeEditMode();
+
+          // Show Toast notification
+          if (window.NexoraCart && window.NexoraCart.showToast) {
+            window.NexoraCart.showToast(data.message || 'Client coordinates updated successfully.', 'success');
+          }
+        } else {
+          throw new Error((data && data.message) || 'An unexpected error occurred.');
+        }
+      })
+      .catch(function(err) {
+        console.error('[NEXORA Profile Save Error]', err);
+
+        let displayMessage = err.message || 'Could not save personal coordinates.';
+
+        // Detect genuine network or offline errors
+        if (err.name === 'TypeError' && (!err.status || err.message === 'Failed to fetch')) {
+          if (!navigator.onLine) {
+            displayMessage = 'You appear to be offline. Please check your internet connection.';
+          } else {
+            displayMessage = 'Network connection issue. Please verify your connection and try again.';
+          }
+        }
+
+        // Show general error banner
+        if (errorAlert) {
+          errorAlert.textContent = displayMessage;
+          errorAlert.style.display = 'block';
+        }
+
+        // Highlight inline field errors from backend response if present
+        if (err.data && err.data.errors) {
+          Object.keys(err.data.errors).forEach(function(fieldName) {
+            const fieldErrs = err.data.errors[fieldName];
+            const msg = Array.isArray(fieldErrs) ? fieldErrs[0] : fieldErrs;
+            setFieldError(fieldName, msg);
+          });
+        }
+
+        if (window.NexoraCart && window.NexoraCart.showToast) {
+          window.NexoraCart.showToast(displayMessage, 'error');
+        }
+      })
+      .finally(function() {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.querySelector('span').textContent = hasSavedInfo ? 'Save Coordinates' : 'Save Coordinates';
+        }
+      });
+    });
+  }
+
+})();
+</script>
+{% endblock %}

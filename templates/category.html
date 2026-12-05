@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} | BUYORA Online Shopping{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Top Department Sub-Navigation Bar (Image 2 style) -->
+<nav class="amazon-dept-subnav" aria-label="Department Sub-Navigation">
+  <div class="container dept-subnav-flex">
+    <a href="{% url 'category_detail' category.slug %}" class="dept-link-main active">
+      {{ category.name }}
+    </a>
+    <div class="dept-sub-scroll">
+      <a href="{% url 'product_list' %}?category={{ category.slug }}&q=earbuds" class="dept-sub-item">Earbuds &amp; Audio &#9662;</a>
+      <a href="{% url 'product_list' %}?category={{ category.slug }}&q=mobiles" class="dept-sub-item">Mobiles &amp; Accessories &#9662;</a>
+      <a href="{% url 'product_list' %}?category={{ category.slug }}&q=laptops" class="dept-sub-item">Laptops &amp; Accessories &#9662;</a>
+      <a href="{% url 'product_list' %}?category={{ category.slug }}&q=smart" class="dept-sub-item">Smart Gadgets &#9662;</a>
+      <a href="{% url 'product_list' %}?category={{ category.slug }}&q=audio" class="dept-sub-item">Headphones &#9662;</a>
+      <a href="{% url 'product_list' %}?category={{ category.slug }}&q=accessories" class="dept-sub-item">Accessories &#9662;</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Breadcrumbs & Category Header -->
+  <div style="font-size: 0.8125rem; color: #64748B; margin-bottom: 1rem;">
+    <a href="{% url 'home' %}" style="color: #64748B; text-decoration: none;">Home</a> &rsaquo;
+    <a href="{% url 'product_list' %}" style="color: #64748B; text-decoration: none;">Categories</a> &rsaquo;
+    <span style="color: #0F172A; font-weight: 600;">{{ category.name }}</span>
+  </div>
+
+  <!-- Results Toolbar (Image 2 style) -->
+  <div class="catalog-toolbar">
+    <div class="results-count">
+      1-{{ products|length }} of {{ total_products }} results for 
+      <span class="results-keyword">{{ category.name }}</span>
+    </div>
+    <div class="sort-group">
+      <label for="sort-cat" class="sort-label">Sort by:</label>
+      <select id="sort-cat" class="sort-select" onchange="location = this.value;">
+        <option value="{% url 'category_detail' category.slug %}?sort=newest" {% if sort_by == 'newest' %}selected{% endif %}>Featured</option>
+        <option value="{% url 'category_detail' category.slug %}?sort=price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="{% url 'category_detail' category.slug %}?sort=price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Product Grid: 100% UNIFORM BOX SIZES ACROSS ALL CARDS -->
+  {% if products %}
+    <div class="catalog-products-grid">
+      {% for product in products %}
+        <div class="product-card" id="cat-prod-{{ product.id }}">
+          
+          <!-- Fixed 240px Image Frame with Object-Fit Contain -->
+          <div class="product-image-wrap">
+            <a href="{% url 'product_detail' product.slug %}" title="{{ product.name }}">
+              <img 
+                src="{{ product.get_image_url }}" 
+                alt="{{ product.name }}" 
+                class="product-image"
+                loading="lazy"
+                onerror="this.src='{% static 'images/placeholder.svg' %}'"
+              >
+            </a>
+            
+            <!-- Badges -->
+            <div class="product-badges">
+              {% if product.discount_price and product.discount_percent > 0 %}
+                <span class="badge badge-discount">{{ product.discount_percent }}% OFF</span>
+              {% endif %}
+              {% if product.is_low_stock %}
+                <span class="badge badge-low-stock">Only {{ product.stock_quantity }} Left</span>
+              {% elif product.stock_quantity <= 0 %}
+                <span class="badge badge-out-stock">Out of Stock</span>
+              {% endif %}
+            </div>
+
+            <!-- Wishlist Button -->
+            <button 
+              type="button" 
+              class="wishlist-toggle-btn ajax-wishlist-toggle {% if product.id in user_wishlist_ids %}active{% endif %}" 
+              data-action="toggle-wishlist"
+              data-product-id="{{ product.id }}"
+              data-url="{% url 'toggle_wishlist' product.id %}"
+              aria-label="{% if product.id in user_wishlist_ids %}Remove from Wishlist{% else %}Save to Wishlist{% endif %}"
+              title="{% if product.id in user_wishlist_ids %}Remove from Wishlist{% else %}Save to Wishlist{% endif %}"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if product.id in user_wishlist_ids %}#EF4444{% else %}none{% endif %}" stroke="{% if product.id in user_wishlist_ids %}#EF4444{% else %}currentColor{% endif %}" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Product Info Body -->
+          <div class="product-info">
+            
+            <!-- Color Swatch Dots (Image 2 style) -->
+            <div class="card-color-swatches" aria-label="Available Colors">
+              <span class="swatch-dot active" style="background: #1E293B;" title="Midnight Black"></span>
+              <span class="swatch-dot" style="background: #CBD5E1;" title="Misty Silver"></span>
+              <span class="swatch-dot" style="background: #1D4ED8;" title="Ocean Blue"></span>
+              <span class="swatch-dot" style="background: #475569;" title="Deep Grey"></span>
+              <span class="swatch-count-more">+3</span>
+            </div>
+
+            <!-- Product Name: Crisp Sans-Serif with Strict 2-Line Clamp -->
+            <a href="{% url 'product_detail' product.slug %}" class="product-name" title="{{ product.name }}">
+              {{ product.name }}
+            </a>
+
+            <!-- Rating & Reviews -->
+            <div class="product-rating">
+              {% if product.review_count > 0 %}
+                <span class="rating-num">{{ product.average_rating }}</span>
+                <div class="rating-stars" aria-label="Rating">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+                <a href="{% url 'product_detail' product.slug %}#reviews" class="rating-count">({{ product.review_count }})</a>
+              {% else %}
+                <span style="font-size: 0.75rem; color: #9CA3AF;">No reviews yet</span>
+              {% endif %}
+            </div>
+
+            <!-- Price Row: Large Bold Price + MRP + Discount % -->
+            <div class="product-price-row">
+              <span class="current-price">{{ product.effective_price|inr }}</span>
+              {% if product.discount_price and product.discount_price < product.price %}
+                <span class="original-price">{{ product.price|inr }}</span>
+                <span class="discount-tag">({{ product.discount_percent }}% off)</span>
+              {% endif %}
+            </div>
+
+            <!-- Prime Delivery Row -->
+            <div class="prime-delivery-row">
+              <span class="prime-tag">&#10003;prime</span>
+              <span class="delivery-sub">FREE Delivery by Tomorrow</span>
+            </div>
+
+            <!-- Action Button Aligned at Bottom -->
+            <div class="product-card-actions">
+              <form action="{% url 'add_to_cart' product.id %}" method="POST" class="ajax-add-to-cart" style="width: 100%;">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button 
+                  type="submit" 
+                  class="btn-amazon-cart"
+                  {% if product.stock_quantity <= 0 %}disabled style="opacity:0.6; cursor:not-allowed;"{% endif %}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                  </svg>
+                  <span>{% if product.stock_quantity <= 0 %}Out of Stock{% else %}Add to Cart{% endif %}</span>
+                </button>
+              </form>
+            </div>
+
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state-box">
+      <h3 class="empty-state-title">No products in this category yet</h3>
+      <p class="empty-state-text">Check back soon or browse our full store collection.</p>
+      <a href="{% url 'product_list' %}" class="btn-price-apply" style="display: inline-block; padding: 0.65rem 1.5rem; text-decoration: none;">Browse All Products</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

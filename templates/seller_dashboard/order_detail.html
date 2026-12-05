@@ -1,0 +1,115 @@
+{% extends "seller_dashboard/base.html" %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}Order #{{ order.order_id }} &bull; {{ company.name }} Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-pad" style="max-width: 1000px;">
+  
+  <div style="font-size: 0.8125rem; color: #64748B; margin-bottom: 0.35rem;">
+    <a href="{% url 'seller_dashboard' %}" style="color: #64748B; text-decoration: none;">Seller Dashboard</a> &rsaquo; 
+    <a href="{% url 'seller_orders' %}" style="color: #64748B; text-decoration: none;">Orders</a> &rsaquo; 
+    <span style="color: #0F172A; font-weight: 500;">#{{ order.order_id }}</span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0F172A; margin: 0;">
+        Order #{{ order.order_id }}
+      </h1>
+      <div style="font-size: 0.8125rem; color: #64748B; margin-top: 0.25rem;">
+        Placed on {{ order.created_at|date:"d M Y, h:i A" }} &bull; Payment: <strong>{{ order.payment_method }}</strong>
+      </div>
+    </div>
+
+    <!-- Fulfillment Status Update Form -->
+    <form action="{% url 'seller_update_order_status' order.order_id %}" method="POST" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+      {% csrf_token %}
+      <label style="font-size: 0.8125rem; font-weight: 600; color: #334155;">Status:</label>
+      <select name="order_status" style="font-size: 0.8125rem; padding: 0.45rem 0.65rem; border: 1px solid #CBD5E1; border-radius: 6px; background: #fff;">
+        <option value="Pending" {% if order.order_status == 'Pending' %}selected{% endif %}>Pending</option>
+        <option value="Confirmed" {% if order.order_status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+        <option value="Processing" {% if order.order_status == 'Processing' %}selected{% endif %}>Processing</option>
+        <option value="Shipped" {% if order.order_status == 'Shipped' %}selected{% endif %}>Shipped</option>
+        <option value="Delivered" {% if order.order_status == 'Delivered' %}selected{% endif %}>Delivered</option>
+        <option value="Cancelled" {% if order.order_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+      </select>
+      <button type="submit" style="background: #059669; color: #fff; border: none; padding: 0.45rem 0.85rem; border-radius: 6px; font-weight: 600; font-size: 0.8125rem; cursor: pointer;">
+        Update
+      </button>
+    </form>
+  </div>
+
+  {% if messages %}
+    <div style="margin-bottom: 1.25rem;">
+      {% for message in messages %}
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.875rem;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- 2-Column Split: Customer Delivery & Order Items -->
+  <div class="dash-split-15-1">
+    
+    <!-- Left: Items Belonging to This Company -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #E2E8F0; background: #F8FAFC;">
+        <h2 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0;">
+          Items from {{ company.name }}
+        </h2>
+      </div>
+
+      <div style="padding: 1.25rem;">
+        {% for item in company_items %}
+          <div style="display: flex; gap: 1rem; align-items: center; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #F1F5F9;">
+            {% if item.product %}
+              <img src="{{ item.product.get_image_url }}" alt="{{ item.product_name }}" style="width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #E2E8F0;">
+            {% endif %}
+            <div style="flex: 1;">
+              <div style="font-weight: 600; color: #0F172A;">{{ item.product_name }}</div>
+              <div style="font-size: 0.75rem; color: #64748B;">
+                {% if item.selected_size %}Size: <strong>{{ item.selected_size }}</strong> &bull; {% endif %}
+                {% if item.selected_color %}Color: <strong>{{ item.selected_color }}</strong> &bull; {% endif %}
+                Qty: <strong>{{ item.quantity }}</strong>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-weight: 700; color: #0F172A;">{{ item.subtotal|inr }}</div>
+              <div style="font-size: 0.75rem; color: #64748B;">{{ item.price|inr }} each</div>
+            </div>
+          </div>
+        {% endfor %}
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; font-size: 1rem; font-weight: 700; color: #0F172A;">
+          <span>{{ company.name }} Subtotal:</span>
+          <span style="color: #059669;">{{ company_subtotal|inr }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Customer Shipping & Address -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <h2 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0 0 1rem 0; border-bottom: 1px solid #E2E8F0; padding-bottom: 0.5rem;">
+        Shipping Destination
+      </h2>
+
+      <div style="font-size: 0.875rem; line-height: 1.5; color: #1E293B;">
+        <div style="font-weight: 700; font-size: 0.9375rem; margin-bottom: 0.25rem;">
+          {{ order.customer_name }}
+        </div>
+        <div>{{ order.address }}</div>
+        <div>{{ order.city }}, {{ order.state }} - <strong>{{ order.pincode }}</strong></div>
+        <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #E2E8F0; font-size: 0.8125rem; color: #475569;">
+          <div>Phone: <strong>{{ order.phone }}</strong></div>
+          <div>Email: <strong>{{ order.email }}</strong></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

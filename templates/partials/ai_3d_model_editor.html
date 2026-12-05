@@ -1,0 +1,1018 @@
+{% load static %}
+<!-- ==========================================================================
+     AI-BASED INTERACTIVE 3D PRODUCT MODEL EDITOR (Admin & Seller Add/Edit)
+     Preserves all existing form fields, colour variants, specs, and gallery.
+     ========================================================================== -->
+<style>
+  .ai3d-section {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background: #FFFFFF;
+  }
+  .ai3d-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .ai3d-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .ai3d-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    color: #FF6B00;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ai3d-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .ai3d-subtitle {
+    margin: 0.15rem 0 0 0;
+    font-size: 0.78rem;
+    color: #64748B;
+  }
+  .ai3d-switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .ai3d-switch {
+    position: relative;
+    width: 46px;
+    height: 24px;
+    display: inline-block;
+  }
+  .ai3d-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .ai3d-slider {
+    position: absolute;
+    inset: 0;
+    background: #CBD5E1;
+    border-radius: 999px;
+    transition: background 0.2s ease;
+  }
+  .ai3d-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease;
+  }
+  .ai3d-switch input:checked + .ai3d-slider {
+    background: #FF6B00;
+  }
+  .ai3d-switch input:checked + .ai3d-slider::before {
+    transform: translateX(22px);
+  }
+  .ai3d-panel {
+    margin-top: 1.15rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid #F1F5F9;
+  }
+  .ai3d-provider-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    margin-bottom: 1rem;
+    font-size: 0.78rem;
+  }
+  .ai3d-provider-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+  }
+  .ai3d-provider-badge.ready {
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+  }
+  .ai3d-provider-badge.missing {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+  }
+  .ai3d-dropzone {
+    border: 2px dashed #CBD5E1;
+    border-radius: 10px;
+    padding: 1.35rem 1rem;
+    text-align: center;
+    background: #F8FAFC;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .ai3d-dropzone:hover,
+  .ai3d-dropzone.dragover {
+    border-color: #FF6B00;
+    background: #FFF7ED;
+  }
+  .ai3d-dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .ai3d-thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.85rem;
+  }
+  .ai3d-thumb {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .ai3d-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .ai3d-thumb-num {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #FFFFFF;
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .ai3d-thumb-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.78);
+    color: #FFFFFF;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ai3d-thumb-del:hover {
+    background: #DC2626;
+  }
+  .ai3d-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+  .ai3d-btn-generate {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #FF6B00;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 0.62rem 1.15rem;
+    font-size: 0.825rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .ai3d-btn-generate:hover:not(:disabled) {
+    background: #E65D00;
+  }
+  .ai3d-btn-generate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .ai3d-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #FFFFFF;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 0.58rem 0.95rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ai3d-btn-secondary:hover {
+    border-color: #FF6B00;
+    color: #FF6B00;
+  }
+  .ai3d-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    padding: 0.58rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ai3d-status-box {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    display: none;
+  }
+  .ai3d-status-box.processing {
+    display: block;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1E40AF;
+  }
+  .ai3d-status-box.succeeded {
+    display: block;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+  }
+  .ai3d-status-box.failed {
+    display: block;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+  }
+  .ai3d-progress-track {
+    width: 100%;
+    height: 7px;
+    background: #DBEAFE;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 0.55rem;
+  }
+  .ai3d-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #FF6B00;
+    transition: width 0.35s ease;
+  }
+  .ai3d-preview-wrap {
+    margin-top: 1rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #F8FAFC;
+    display: none;
+  }
+  .ai3d-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 1rem;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    font-size: 0.8rem;
+  }
+  .ai3d-preview-stage {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: #F8FAFC;
+  }
+  .ai3d-preview-canvas-host {
+    width: 100%;
+    height: 100%;
+  }
+  .ai3d-preview-dock {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(23, 23, 23, 0.92);
+    color: #FFFFFF;
+    padding: 0.38rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    max-width: 94%;
+    white-space: nowrap;
+  }
+  .ai3d-dock-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ai3d-dock-btn:hover {
+    background: #FF6B00;
+    border-color: #FF6B00;
+  }
+  .ai3d-approval-box {
+    margin-top: 1rem;
+    padding: 0.95rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #FED7AA;
+    background: #FFFBF7;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .ai3d-approval-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .ai3d-approval-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #FF6B00;
+    margin-top: 2px;
+    cursor: pointer;
+  }
+  .ai3d-approval-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .ai3d-approval-pill.approved {
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+  }
+  .ai3d-approval-pill.pending {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+  }
+  @media (max-width: 600px) {
+    .ai3d-section {
+      padding: 0.95rem;
+    }
+    .ai3d-preview-stage {
+      height: 280px;
+    }
+    .ai3d-dock-hint {
+      display: none;
+    }
+  }
+</style>
+
+<div class="ai3d-section" id="ai3dEditorSection"
+     data-product-id="{% if product %}{{ product.id }}{% endif %}"
+     data-existing-glb="{% if product %}{{ product.get_3d_model_url }}{% endif %}"
+     data-existing-status="{% if product %}{{ product.model_3d_status }}{% else %}idle{% endif %}"
+     data-existing-approved="{% if product and product.model_3d_approved %}true{% else %}false{% endif %}"
+     data-existing-error="{% if product %}{{ product.model_3d_error|escapejs }}{% endif %}"
+     data-viewer-bundle-url="{% static 'js/buyora-3d-viewer.bundle.js' %}">
+
+  <!-- Hidden persistence markers read on main Product form submit -->
+  <input type="hidden" name="ai_3d_editor_present" value="1">
+  <input type="hidden" name="ai_3d_job_id" id="ai3dJobIdInput" value="">
+  <input type="hidden" name="ai_3d_clear_model" id="ai3dClearModelInput" value="">
+
+  <!-- Top Header + ON/OFF Toggle -->
+  <div class="ai3d-top-row">
+    <div class="ai3d-title-wrap">
+      <div class="ai3d-icon-box" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div>
+        <h3 class="ai3d-title">Enable AI 3D Model</h3>
+        <p class="ai3d-subtitle">
+          Generate an interactive GLB 3D model from product images, preview in 3D, and approve before showing to customers.
+        </p>
+      </div>
+    </div>
+
+    <label class="ai3d-switch-label" for="ai3dEnableToggle">
+      <span id="ai3dToggleStateText">{% if product and product.enable_3d_model %}ON{% else %}OFF{% endif %}</span>
+      <span class="ai3d-switch">
+        <input type="checkbox"
+               id="ai3dEnableToggle"
+               name="enable_3d_model"
+               value="true"
+               {% if product and product.enable_3d_model %}checked{% endif %}>
+        <span class="ai3d-slider"></span>
+      </span>
+    </label>
+  </div>
+
+  <!-- Collapsible AI 3D Workspace (Shown when Toggle is ON) -->
+  <div class="ai3d-panel" id="ai3dWorkspacePanel" style="{% if not product or not product.enable_3d_model %}display: none;{% endif %}">
+
+    <!-- Backend Provider Status (Never exposes API keys) -->
+    <div class="ai3d-provider-bar">
+      <div>
+        <strong>AI Image-to-3D Engine:</strong>
+        {% if ai_3d_provider_info and ai_3d_provider_info.configured %}
+          <span class="ai3d-provider-badge ready">{{ ai_3d_provider_info.provider_label }}</span>
+        {% else %}
+          <span class="ai3d-provider-badge missing">Backend API Key Required</span>
+        {% endif %}
+      </div>
+      <span style="color: #64748B;">
+        {% if ai_3d_provider_info and ai_3d_provider_info.configured %}
+          API key secured on server &bull; Outputs GLB binary
+        {% else %}
+          Set <code>MESHY_API_KEY</code>, <code>TRIPO3D_API_KEY</code>, or <code>STABILITY_API_KEY</code> in server environment variables
+        {% endif %}
+      </span>
+    </div>
+
+    <!-- Multi-Image Upload Dropzone for AI 3D Generation -->
+    <div class="ai3d-dropzone" id="ai3dDropzone">
+      <input type="file" id="ai3dImagesInput" accept="image/jpeg,image/png,image/webp" multiple>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="1.8" style="margin-bottom: 0.35rem;">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 21"></polyline>
+      </svg>
+      <div style="font-size: 0.85rem; font-weight: 700; color: #0F172A;">
+        Drop multiple product images here, or <span style="color: #FF6B00; text-decoration: underline;">browse files</span>
+      </div>
+      <div style="font-size: 0.74rem; color: #64748B; margin-top: 0.2rem;">
+        Upload 1 to 6 clear angle photos (Front, Side, Back, Top) &bull; JPG, PNG, WEBP (max 10 MB each)
+      </div>
+    </div>
+
+    <div class="ai3d-thumbs" id="ai3dThumbsGrid" style="display: none;"></div>
+
+    <!-- Generation & Direct GLB Upload Actions -->
+    <div class="ai3d-actions">
+      <button type="button" class="ai3d-btn-generate" id="ai3dGenerateBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        </svg>
+        <span>Generate 360° / 3D Model (GLB)</span>
+      </button>
+
+      <label class="ai3d-btn-secondary" for="ai3dDirectGlbInput" title="Upload an existing .glb 3D model file directly">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>Upload .GLB Directly</span>
+      </label>
+      <input type="file" id="ai3dDirectGlbInput" accept=".glb,model/gltf-binary" style="display: none;">
+
+      <button type="button" class="ai3d-btn-danger" id="ai3dClearBtn" style="display: none;">
+        Remove 3D Model
+      </button>
+    </div>
+
+    <!-- Processing / Success / Failure Status Banner -->
+    <div class="ai3d-status-box" id="ai3dStatusBox" role="status" aria-live="polite">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <strong id="ai3dStatusTitle">Status</strong>
+        <span id="ai3dStatusPercent" style="font-weight: 700;"></span>
+      </div>
+      <div id="ai3dStatusMessage" style="margin-top: 0.25rem;"></div>
+      <div class="ai3d-progress-track" id="ai3dProgressTrack" style="display: none;">
+        <div class="ai3d-progress-fill" id="ai3dProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- Admin Interactive Three.js 3D Preview (Inspect before approving) -->
+    <div class="ai3d-preview-wrap" id="ai3dPreviewWrap">
+      <div class="ai3d-preview-header">
+        <div>
+          <strong style="color: #0F172A;">Interactive 3D Model Preview (Admin Inspection)</strong>
+          <span style="color: #64748B; margin-left: 0.4rem;">Drag to rotate all angles &bull; Scroll/Pinch to zoom</span>
+        </div>
+        <span id="ai3dGlbFileLabel" style="font-family: monospace; font-size: 0.72rem; color: #475569;"></span>
+      </div>
+      <div class="ai3d-preview-stage">
+        <div class="ai3d-preview-canvas-host" id="ai3dAdminCanvasHost"></div>
+        <div class="ai3d-preview-dock">
+          <span class="ai3d-dock-hint" style="color: #CBD5E1; margin-right: 0.2rem;">Manual Control</span>
+          <button type="button" class="ai3d-dock-btn" id="ai3dAdminZoomOut" aria-label="Zoom out">&minus;</button>
+          <button type="button" class="ai3d-dock-btn" id="ai3dAdminZoomIn" aria-label="Zoom in">+</button>
+          <button type="button" class="ai3d-dock-btn" id="ai3dAdminReset">Reset View</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Approval Gate (Required before showing on Customer Product Page) -->
+    <div class="ai3d-approval-box" id="ai3dApprovalBox">
+      <label class="ai3d-approval-check" for="ai3dApprovedCheckbox">
+        <input type="checkbox"
+               id="ai3dApprovedCheckbox"
+               name="model_3d_approved"
+               value="true"
+               {% if product and product.model_3d_approved %}checked{% endif %}
+               {% if not product or product.model_3d_status != 'succeeded' or not product.get_3d_model_url %}disabled{% endif %}>
+        <span>
+          Approve 3D Model for Customer Product Page
+          <span style="display: block; font-size: 0.74rem; font-weight: 500; color: #64748B; margin-top: 0.15rem;">
+            Customers will ONLY see the "View in 3D" button after you inspect the preview above and enable this approval checkbox.
+          </span>
+        </span>
+      </label>
+      <span class="ai3d-approval-pill {% if product and product.model_3d_approved %}approved{% else %}pending{% endif %}" id="ai3dApprovalBadge">
+        {% if product and product.model_3d_approved %}Approved &amp; Live{% else %}Pending Admin Approval{% endif %}
+      </span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  const section = document.getElementById('ai3dEditorSection');
+  if (!section) return;
+
+  const toggle = document.getElementById('ai3dEnableToggle');
+  const toggleText = document.getElementById('ai3dToggleStateText');
+  const panel = document.getElementById('ai3dWorkspacePanel');
+  const dropzone = document.getElementById('ai3dDropzone');
+  const imagesInput = document.getElementById('ai3dImagesInput');
+  const thumbsGrid = document.getElementById('ai3dThumbsGrid');
+  const generateBtn = document.getElementById('ai3dGenerateBtn');
+  const directGlbInput = document.getElementById('ai3dDirectGlbInput');
+  const clearBtn = document.getElementById('ai3dClearBtn');
+
+  const statusBox = document.getElementById('ai3dStatusBox');
+  const statusTitle = document.getElementById('ai3dStatusTitle');
+  const statusPercent = document.getElementById('ai3dStatusPercent');
+  const statusMessage = document.getElementById('ai3dStatusMessage');
+  const progressTrack = document.getElementById('ai3dProgressTrack');
+  const progressFill = document.getElementById('ai3dProgressFill');
+
+  const previewWrap = document.getElementById('ai3dPreviewWrap');
+  const canvasHost = document.getElementById('ai3dAdminCanvasHost');
+  const glbFileLabel = document.getElementById('ai3dGlbFileLabel');
+  const zoomInBtn = document.getElementById('ai3dAdminZoomIn');
+  const zoomOutBtn = document.getElementById('ai3dAdminZoomOut');
+  const resetBtn = document.getElementById('ai3dAdminReset');
+
+  const approvedCheckbox = document.getElementById('ai3dApprovedCheckbox');
+  const approvalBadge = document.getElementById('ai3dApprovalBadge');
+  const jobIdInput = document.getElementById('ai3dJobIdInput');
+  const clearModelInput = document.getElementById('ai3dClearModelInput');
+
+  const productId = section.dataset.productId || '';
+  const viewerBundleUrl = section.dataset.viewerBundleUrl || '/static/js/buyora-3d-viewer.bundle.js';
+
+  let selectedFiles = [];
+  let pollTimer = null;
+  let adminViewer = null;
+  let bundlePromise = null;
+
+  function getCsrfToken() {
+    const inp = document.querySelector('[name=csrfmiddlewaretoken]');
+    return inp ? inp.value : '';
+  }
+
+  function ensureViewerBundle() {
+    if (window.Buyora3DViewer && typeof window.Buyora3DViewer.mount === 'function') {
+      return Promise.resolve();
+    }
+    if (bundlePromise) return bundlePromise;
+    bundlePromise = new Promise(function(resolve, reject) {
+      const s = document.createElement('script');
+      s.src = viewerBundleUrl;
+      s.async = true;
+      s.onload = function() { resolve(); };
+      s.onerror = function() { reject(new Error('Failed to load Three.js viewer script.')); };
+      document.head.appendChild(s);
+    });
+    return bundlePromise;
+  }
+
+  function setStatus(kind, title, message, percent) {
+    statusBox.className = 'ai3d-status-box ' + kind;
+    statusTitle.textContent = title;
+    statusMessage.textContent = message;
+    if (typeof percent === 'number' && kind === 'processing') {
+      statusPercent.textContent = percent + '%';
+      progressTrack.style.display = 'block';
+      progressFill.style.width = Math.max(5, Math.min(100, percent)) + '%';
+    } else {
+      statusPercent.textContent = '';
+      progressTrack.style.display = 'none';
+    }
+  }
+
+  function updateApprovalUI() {
+    if (!approvedCheckbox || !approvalBadge) return;
+    if (approvedCheckbox.checked && !approvedCheckbox.disabled) {
+      approvalBadge.textContent = 'Approved & Live on Save';
+      approvalBadge.className = 'ai3d-approval-pill approved';
+    } else {
+      approvalBadge.textContent = 'Pending Admin Approval';
+      approvalBadge.className = 'ai3d-approval-pill pending';
+    }
+  }
+
+  function disposeAdminViewer() {
+    if (adminViewer) {
+      try { adminViewer.dispose(); } catch (e) {}
+      adminViewer = null;
+    }
+  }
+
+  function show3DPreview(glbUrl) {
+    if (!glbUrl) return;
+    previewWrap.style.display = 'block';
+    clearBtn.style.display = 'inline-flex';
+    approvedCheckbox.disabled = false;
+    updateApprovalUI();
+
+    const fileName = glbUrl.split('/').pop() || 'model.glb';
+    glbFileLabel.textContent = fileName;
+
+    ensureViewerBundle()
+      .then(function() {
+        disposeAdminViewer();
+        adminViewer = window.Buyora3DViewer.mount({
+          container: canvasHost,
+          glbUrl: glbUrl,
+          onLoadError: function(errMsg) {
+            setStatus('failed', '3D Preview Load Warning', errMsg + ' Existing product gallery will remain unaffected.');
+          }
+        });
+      })
+      .catch(function(err) {
+        setStatus('failed', 'Viewer Error', err.message || 'Could not initialize Three.js viewer.');
+      });
+  }
+
+  function renderSelectedThumbs() {
+    thumbsGrid.innerHTML = '';
+    if (!selectedFiles.length) {
+      thumbsGrid.style.display = 'none';
+      return;
+    }
+    thumbsGrid.style.display = 'grid';
+    selectedFiles.forEach(function(file, idx) {
+      const card = document.createElement('div');
+      card.className = 'ai3d-thumb';
+
+      const img = document.createElement('img');
+      img.alt = 'Angle ' + (idx + 1);
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      img.onload = function() { URL.revokeObjectURL(url); };
+
+      const num = document.createElement('span');
+      num.className = 'ai3d-thumb-num';
+      num.textContent = '#' + (idx + 1);
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ai3d-thumb-del';
+      del.setAttribute('aria-label', 'Remove image');
+      del.textContent = '\u00d7';
+      del.addEventListener('click', function() {
+        selectedFiles.splice(idx, 1);
+        renderSelectedThumbs();
+      });
+
+      card.appendChild(img);
+      card.appendChild(num);
+      card.appendChild(del);
+      thumbsGrid.appendChild(card);
+    });
+  }
+
+  function addFiles(fileList) {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    for (let i = 0; i < fileList.length; i++) {
+      const f = fileList[i];
+      if (!allowed.includes(f.type)) {
+        setStatus('failed', 'Invalid Image Format', 'Only JPG, PNG, and WEBP images are allowed.');
+        continue;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        setStatus('failed', 'File Too Large', f.name + ' exceeds 10 MB.');
+        continue;
+      }
+      if (selectedFiles.length < 6) {
+        selectedFiles.push(f);
+      }
+    }
+    renderSelectedThumbs();
+  }
+
+  // Toggle ON/OFF visibility
+  toggle.addEventListener('change', function() {
+    const on = toggle.checked;
+    toggleText.textContent = on ? 'ON' : 'OFF';
+    panel.style.display = on ? 'block' : 'none';
+    if (on && section.dataset.existingGlb && !adminViewer && !clearModelInput.value) {
+      show3DPreview(section.dataset.existingGlb);
+    }
+  });
+
+  // Dropzone events
+  imagesInput.addEventListener('change', function() {
+    if (imagesInput.files && imagesInput.files.length) {
+      addFiles(imagesInput.files);
+      imagesInput.value = '';
+    }
+  });
+
+  dropzone.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+  });
+  dropzone.addEventListener('dragleave', function() {
+    dropzone.classList.remove('dragover');
+  });
+  dropzone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files) {
+      addFiles(e.dataTransfer.files);
+    }
+  });
+
+  function stopPolling() {
+    if (pollTimer) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function pollJob(jobId) {
+    stopPolling();
+    fetch('/api/ai-3d/status/' + encodeURIComponent(jobId) + '/', {
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.status === 'succeeded' && data.glb_url) {
+        generateBtn.disabled = false;
+        jobIdInput.value = data.job_id;
+        clearModelInput.value = '';
+        approvedCheckbox.checked = false;
+        approvedCheckbox.disabled = false;
+        updateApprovalUI();
+        setStatus(
+          'succeeded',
+          '3D GLB Model Generated Successfully',
+          'Rotate and zoom the 3D preview below to inspect accuracy, then check "Approve 3D Model" and save the product.'
+        );
+        show3DPreview(data.glb_url);
+      } else if (data.status === 'failed') {
+        generateBtn.disabled = false;
+        setStatus(
+          'failed',
+          '3D Model Generation Failed',
+          (data.error || 'The AI 3D provider could not complete this request.') + ' Existing product gallery remains unaffected.'
+        );
+      } else {
+        setStatus(
+          'processing',
+          'Generating 3D GLB Model via AI...',
+          'Building 3D geometry and PBR textures from your uploaded product images. Please keep this page open.',
+          typeof data.progress === 'number' ? data.progress : 25
+        );
+        pollTimer = setTimeout(function() { pollJob(jobId); }, 3500);
+      }
+    })
+    .catch(function() {
+      generateBtn.disabled = false;
+      setStatus(
+        'failed',
+        'Status Check Failed',
+        'Network error checking 3D generation progress. Existing product gallery remains unaffected.'
+      );
+    });
+  }
+
+  // Real AI Image-to-3D Generation Button
+  generateBtn.addEventListener('click', function() {
+    if (!selectedFiles.length) {
+      setStatus('failed', 'Images Required', 'Please upload at least 1 product image above before generating a 3D model.');
+      return;
+    }
+
+    stopPolling();
+    generateBtn.disabled = true;
+    approvedCheckbox.checked = false;
+    approvedCheckbox.disabled = true;
+    updateApprovalUI();
+    clearModelInput.value = '';
+
+    setStatus(
+      'processing',
+      'Uploading Images & Starting AI 3D Generation...',
+      'Sending product photos securely to the backend AI Image-to-3D API.',
+      8
+    );
+
+    const fd = new FormData();
+    selectedFiles.forEach(function(f) { fd.append('ai_3d_images', f); });
+    if (productId) fd.append('product_id', productId);
+
+    fetch('/api/ai-3d/generate/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCsrfToken(),
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: fd
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.success || data.status === 'failed') {
+        generateBtn.disabled = false;
+        setStatus(
+          'failed',
+          'AI 3D Generation Failed',
+          (data.error || 'Could not start AI 3D generation.') + ' Existing product images and gallery continue working normally.'
+        );
+        return;
+      }
+
+      jobIdInput.value = data.job_id || '';
+      if (data.status === 'succeeded' && data.glb_url) {
+        generateBtn.disabled = false;
+        approvedCheckbox.checked = false;
+        approvedCheckbox.disabled = false;
+        updateApprovalUI();
+        setStatus(
+          'succeeded',
+          '3D GLB Model Ready',
+          'Inspect the interactive 3D preview below, then tick "Approve 3D Model" before saving.'
+        );
+        show3DPreview(data.glb_url);
+      } else if (data.job_id) {
+        setStatus(
+          'processing',
+          'AI 3D Generation In Progress...',
+          'Task submitted to AI 3D engine. Automatically checking progress...',
+          data.progress || 12
+        );
+        pollTimer = setTimeout(function() { pollJob(data.job_id); }, 3000);
+      }
+    })
+    .catch(function() {
+      generateBtn.disabled = false;
+      setStatus(
+        'failed',
+        'Connection Error',
+        'Could not reach the backend AI 3D endpoint. Existing product gallery remains unaffected.'
+      );
+    });
+  });
+
+  // Optional Direct .GLB Upload
+  directGlbInput.addEventListener('change', function() {
+    const file = directGlbInput.files && directGlbInput.files[0];
+    if (!file) return;
+    directGlbInput.value = '';
+
+    if (!file.name.toLowerCase().endsWith('.glb')) {
+      setStatus('failed', 'Invalid File', 'Please select a valid .glb (glTF 2.0 binary) file.');
+      return;
+    }
+
+    setStatus('processing', 'Uploading & Validating GLB Model...', 'Verifying glTF binary format on server...', 50);
+    const fd = new FormData();
+    fd.append('glb_file', file);
+    if (productId) fd.append('product_id', productId);
+
+    fetch('/api/ai-3d/upload-glb/', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCsrfToken(),
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: fd
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.success || !data.glb_url) {
+        setStatus('failed', 'GLB Upload Failed', data.error || 'Could not validate .glb file.');
+        return;
+      }
+      jobIdInput.value = data.job_id || '';
+      clearModelInput.value = '';
+      approvedCheckbox.checked = false;
+      approvedCheckbox.disabled = false;
+      updateApprovalUI();
+      setStatus(
+        'succeeded',
+        'GLB Model Uploaded & Ready',
+        'Inspect the interactive 3D preview below, then check "Approve 3D Model" and save the product.'
+      );
+      show3DPreview(data.glb_url);
+    })
+    .catch(function() {
+      setStatus('failed', 'Upload Error', 'Network error uploading GLB file.');
+    });
+  });
+
+  // Remove / Clear 3D Model
+  clearBtn.addEventListener('click', function() {
+    stopPolling();
+    disposeAdminViewer();
+    previewWrap.style.display = 'none';
+    clearBtn.style.display = 'none';
+    jobIdInput.value = '';
+    clearModelInput.value = 'true';
+    approvedCheckbox.checked = false;
+    approvedCheckbox.disabled = true;
+    updateApprovalUI();
+    statusBox.className = 'ai3d-status-box';
+  });
+
+  // Zoom / Reset controls in Admin Interactive Preview
+  zoomInBtn.addEventListener('click', function() { if (adminViewer) adminViewer.zoomIn(); });
+  zoomOutBtn.addEventListener('click', function() { if (adminViewer) adminViewer.zoomOut(); });
+  resetBtn.addEventListener('click', function() { if (adminViewer) adminViewer.resetView(); });
+  approvedCheckbox.addEventListener('change', updateApprovalUI);
+
+  // Hydrate existing GLB model on Edit Product page
+  const existingGlb = section.dataset.existingGlb || '';
+  const existingStatus = section.dataset.existingStatus || 'idle';
+  const existingError = section.dataset.existingError || '';
+
+  if (existingStatus === 'succeeded' && existingGlb) {
+    setStatus(
+      'succeeded',
+      '3D GLB Model Attached',
+      approvedCheckbox.checked
+        ? 'Approved and visible to customers on the Product Details page.'
+        : 'Generated and stored. Inspect below and approve to publish to customers.'
+    );
+    if (toggle.checked) {
+      show3DPreview(existingGlb);
+    }
+  } else if (existingStatus === 'failed' && existingError) {
+    setStatus('failed', 'Previous 3D Generation Failed', existingError);
+  }
+})();
+</script>

@@ -1,0 +1,69 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}System Settings | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Store & Operations Settings</h1>
+    <p class="admin-page-subtitle">Configure administrative policies, delivery fees, currency, and role parameters.</p>
+  </div>
+</div>
+
+<div class="admin-card" style="max-width: 900px;">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Administrative Role & Security</h2>
+  </div>
+  <div class="admin-card-body">
+    <div class="admin-form-group">
+      <label class="admin-form-label">Predefined Master Admin Email</label>
+      <input type="text" class="admin-form-control" value="{{ admin_email }}" readonly style="background: #f8fafc; font-family: monospace; font-weight: 700; color: var(--admin-primary);">
+      <p style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 0.35rem;">
+        Defined in Django <code>settings.py</code> as <code>NEXORA_ADMIN_EMAIL</code>. Users authenticating with this email automatically receive full store administrator privileges.
+      </p>
+    </div>
+
+    <div class="admin-form-row">
+      <div class="admin-form-group">
+        <label class="admin-form-label">Base Store Currency</label>
+        <input type="text" class="admin-form-control" value="INR - Indian Rupee (₹)" readonly style="background: #f8fafc; font-weight: 600;">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Default Fulfillment Method</label>
+        <input type="text" class="admin-form-control" value="Cash on Delivery (COD) & UPI" readonly style="background: #f8fafc; font-weight: 600;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card" style="max-width: 900px;">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Shipping & Order Policies</h2>
+  </div>
+  <div class="admin-card-body">
+    <div class="admin-form-row">
+      <div class="admin-form-group">
+        <label class="admin-form-label">Free Delivery Threshold (INR ₹)</label>
+        <input type="number" class="admin-form-control" value="999.00" readonly style="background: #f8fafc;">
+      </div>
+      <div class="admin-form-group">
+        <label class="admin-form-label">Standard Shipping Fee (INR ₹)</label>
+        <input type="number" class="admin-form-control" value="99.00" readonly style="background: #f8fafc;">
+      </div>
+    </div>
+
+    <div class="admin-form-group">
+      <label class="admin-form-label">Customer Support Hotline</label>
+      <input type="text" class="admin-form-control" value="1-800-BUYORA (Toll-Free Mon-Sat 9AM-8PM)" readonly style="background: #f8fafc;">
+    </div>
+
+    <div class="admin-form-group">
+      <label class="admin-form-label">Return Window</label>
+      <input type="text" class="admin-form-control" value="7 Days Hassle-Free Returns on eligible categories" readonly style="background: #f8fafc;">
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "auth_base.html" %}
+{% load static %}
+
+{% block title %}Seller & Company Registration &bull; BUYORA Partner Portal{% endblock %}
+
+{% block content %}
+<!-- Left Column: Branding Showcase -->
+{% include "auth_showcase.html" %}
+
+<!-- Right Column: Registration Form -->
+<div class="auth-form-column" id="sellerRegisterFormSection">
+  <div class="auth-form-inner" style="max-width: 480px;">
+    
+    <div class="auth-lock-badge" style="background: rgba(5, 150, 105, 0.1); color: #059669;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+    </div>
+
+    <h2 class="auth-card-title">Register Your Company</h2>
+    <p class="auth-card-subtitle">
+      Sell your brand's collections on BUYORA. Complete the application below for Website Owner review.
+    </p>
+
+    <!-- Django Messages -->
+    <div id="register-alert-area" style="width: 100%;">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="auth-alert-banner {{ message.tags }}" style="margin-bottom: 1.25rem;">
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% if form.errors %}
+        <div class="auth-alert-banner error" style="margin-bottom: 1.25rem;">
+          {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+              <div><strong>{{ field|title }}:</strong> {{ error }}</div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <form action="{% url 'seller_register' %}" method="POST" class="auth-form-body">
+      {% csrf_token %}
+
+      <!-- Company Name & Owner Name Row -->
+      <div class="auth-grid-2">
+        <div class="auth-field-group">
+          <label class="auth-field-label">Company Name *</label>
+          <div class="auth-input-container">
+            {{ form.company_name }}
+          </div>
+        </div>
+
+        <div class="auth-field-group">
+          <label class="auth-field-label">Owner / Seller Name *</label>
+          <div class="auth-input-container">
+            {{ form.owner_name }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Email & Phone Row -->
+      <div class="auth-grid-2" style="margin-top: 0.85rem;">
+        <div class="auth-field-group">
+          <label class="auth-field-label">Company Email *</label>
+          <div class="auth-input-container">
+            {{ form.email }}
+          </div>
+        </div>
+
+        <div class="auth-field-group">
+          <label class="auth-field-label">Phone Number *</label>
+          <div class="auth-input-container">
+            {{ form.phone }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="auth-field-group" style="margin-top: 0.85rem;">
+        <label class="auth-field-label">Company Registered Address *</label>
+        <div class="auth-input-container">
+          {{ form.address }}
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="auth-field-group" style="margin-top: 0.85rem;">
+        <label class="auth-field-label">Company Description &amp; Products *</label>
+        <div class="auth-input-container">
+          {{ form.description }}
+        </div>
+      </div>
+
+      <!-- Logo URL -->
+      <div class="auth-field-group" style="margin-top: 0.85rem;">
+        <label class="auth-field-label">Company Logo URL (Optional)</label>
+        <div class="auth-input-container">
+          {{ form.logo_url }}
+        </div>
+      </div>
+
+      <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px; padding: 0.75rem 0.9rem; margin-top: 1rem; font-size: 0.78125rem; color: #065F46; line-height: 1.45;">
+        <strong>Passwordless Seller Access:</strong> No password needed! After registering, verify your company email via a 6-digit OTP. Whenever you sign in with this registered email and OTP, BUYORA automatically confirms your account as a <em>Company Owner / Seller Admin</em>.
+      </div>
+
+      <button type="submit" class="auth-btn-primary" style="background: #059669; margin-top: 1.25rem;">
+        <span>Register Company &amp; Verify Email</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </form>
+
+    <div style="margin-top: 1.5rem; text-align: center; border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+      <p style="font-size: 0.8125rem; color: #64748B; margin-bottom: 0.4rem;">
+        Already registered your company? <a href="{% url 'login' %}" style="color: #059669; font-weight: 600; text-decoration: underline;">Sign In with Email &amp; OTP</a>
+      </p>
+      <p style="font-size: 0.8125rem; color: #64748B; margin: 0;">
+        Shopping as a Customer? <a href="{% url 'login' %}" style="color: #FF6B00; font-weight: 600; text-decoration: underline;">Sign In directly with Email &amp; OTP</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

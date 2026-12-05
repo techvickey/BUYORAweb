@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication Successful | BUYORA</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .auth-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+    .spinner-ring {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 1.5rem;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .auth-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .auth-desc {
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .auth-btn-fallback {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.625rem 1.25rem;
+      background-color: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-card" id="oauth-callback-card">
+    {% if oauth_error %}
+      <h2 class="auth-title" style="color: #DC2626;">Google Sign-In Failed</h2>
+      <p class="auth-desc" id="oauth-status-desc">{{ oauth_error }}</p>
+      <a href="{% url 'login' %}" class="auth-btn-fallback" id="continue-home-btn">Return to Sign In &rarr;</a>
+    {% else %}
+      <div class="spinner-ring" id="oauth-spinner"></div>
+      <h2 class="auth-title">Authentication Successful</h2>
+      <p class="auth-desc" id="oauth-status-desc">
+        Connecting your Google session to BUYORA. Redirecting...
+      </p>
+      <a href="{{ redirect_url|default:'/' }}" class="auth-btn-fallback" id="continue-home-btn" style="display: none;">Continue to BUYORA &rarr;</a>
+    {% endif %}
+  </div>
+
+  <script>
+    (function() {
+      var oauthError = '{{ oauth_error|default:""|escapejs }}';
+      var redirectUrl = '{{ redirect_url|default:"/"|escapejs }}';
+      var handoffToken = '{{ handoff_token|default:""|escapejs }}';
+      var userEmail = '{{ user_email|default:""|escapejs }}';
+      var isPopup = false;
+
+      try {
+        if (window.opener && window.opener !== window) {
+          isPopup = true;
+          if (oauthError) {
+            window.opener.postMessage({
+              type: 'OAUTH_AUTH_ERROR',
+              provider: 'google',
+              error: oauthError
+            }, '*');
+            setTimeout(function() { window.close(); }, 600);
+            return;
+          }
+
+          window.opener.postMessage({
+            type: 'OAUTH_AUTH_SUCCESS',
+            provider: 'google',
+            email: userEmail,
+            handoff_token: handoffToken,
+            redirect_url: redirectUrl
+          }, '*');
+
+          var desc = document.getElementById('oauth-status-desc');
+          if (desc) {
+            desc.textContent = 'Signed in successfully as ' + userEmail + '. Closing window...';
+          }
+
+          setTimeout(function() {
+            window.close();
+          }, 450);
+        }
+      } catch (err) {
+        console.log('Opener communication handled:', err);
+      }
+
+      if (!isPopup && !oauthError) {
+        setTimeout(function() {
+          window.location.href = redirectUrl || '/';
+        }, 250);
+      } else if (isPopup && !oauthError) {
+        setTimeout(function() {
+          var btn = document.getElementById('continue-home-btn');
+          if (btn) btn.style.display = 'inline-block';
+        }, 1500);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" width="100%" height="100%" fill="none">
+  <defs>
+    <linearGradient id="homeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#fae8ff" stop-opacity="0.3" />
+    </linearGradient>
+    <linearGradient id="chairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f0eb" />
+      <stop offset="50%" stop-color="#e8ded4" />
+      <stop offset="100%" stop-color="#d6c6b6" />
+    </linearGradient>
+    <linearGradient id="pillowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+    <linearGradient id="potGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa" />
+      <stop offset="100%" stop-color="#ea580c" />
+    </linearGradient>
+    <filter id="homeShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#78350f" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- Ambient Backdrop -->
+  <circle cx="210" cy="140" r="110" fill="url(#homeBg)" />
+  <ellipse cx="200" cy="245" rx="100" ry="20" fill="#e2e8f0" opacity="0.6" />
+
+  <!-- 1. MODERN MINIMALIST FLOOR LAMP (Left/Back) -->
+  <g stroke="#71717a" stroke-width="2.5" stroke-linecap="round">
+    <!-- Lamp Base -->
+    <ellipse cx="130" cy="240" rx="16" ry="6" fill="#52525b" stroke="none" />
+    <!-- Lamp Stem Arc -->
+    <path d="M 130,240 L 130,130 C 130,70 165,55 180,65" fill="none" stroke="#3f3f46" stroke-width="3" />
+    <!-- Lamp Shade -->
+    <path d="M 168,66 L 192,66 L 198,82 L 162,82 Z" fill="#ffffff" stroke="#e4e4e7" stroke-width="1.5" />
+    <!-- Warm Light Glow Cone -->
+    <polygon points="162,82 198,82 225,180 135,180" fill="#fef08a" opacity="0.25" stroke="none" />
+    <!-- Light Bulb -->
+    <circle cx="180" cy="85" r="4" fill="#fef08a" stroke="none" />
+  </g>
+
+  <!-- 2. COZY NORDIC ARMCHAIR (Center) -->
+  <g filter="url(#homeShadow)">
+    <!-- Wooden Chair Legs -->
+    <line x1="175" y1="210" x2="165" y2="245" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+    <line x1="225" y1="210" x2="235" y2="245" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+    <line x1="160" y1="205" x2="150" y2="235" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+    <line x1="240" y1="205" x2="250" y2="235" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Chair Backrest -->
+    <path d="M 160,110 C 160,85 240,85 240,110 L 245,175 C 245,185 155,185 155,175 Z" fill="url(#chairGrad)" stroke="#cbb8a5" stroke-width="1.5" />
+    <!-- Vertical Tufting / Stitch Lines -->
+    <line x1="180" y1="105" x2="182" y2="165" stroke="#c0ad99" stroke-width="1.5" />
+    <line x1="200" y1="100" x2="200" y2="165" stroke="#c0ad99" stroke-width="1.5" />
+    <line x1="220" y1="105" x2="218" y2="165" stroke="#c0ad99" stroke-width="1.5" />
+
+    <!-- Left Armrest -->
+    <path d="M 148,140 C 148,130 162,130 162,140 L 164,195 C 164,202 146,202 146,195 Z" fill="url(#chairGrad)" stroke="#cbb8a5" stroke-width="1.5" />
+    <!-- Right Armrest -->
+    <path d="M 238,140 C 238,130 252,130 252,140 L 254,195 C 254,202 236,202 236,195 Z" fill="url(#chairGrad)" stroke="#cbb8a5" stroke-width="1.5" />
+
+    <!-- Thick Seat Cushion -->
+    <rect x="156" y="170" width="88" height="38" rx="14" fill="url(#chairGrad)" stroke="#cbb8a5" stroke-width="1.5" />
+
+    <!-- Accent Throw Pillow (Vibrant Lavender) -->
+    <g transform="translate(170, 150) rotate(-10)">
+      <rect x="0" y="0" width="34" height="34" rx="8" fill="url(#pillowGrad)" />
+      <!-- Pillow Creases -->
+      <line x1="17" y1="6" x2="17" y2="28" stroke="#7e22ce" stroke-width="1.5" opacity="0.6" />
+      <circle cx="17" cy="17" r="2.5" fill="#f3e8ff" />
+    </g>
+  </g>
+
+  <!-- 3. INDOOR POTTED MONSTERA / FICUS PLANT (Right) -->
+  <g filter="url(#homeShadow)">
+    <!-- Terracotta / Ceramic Pot -->
+    <path d="M 255,195 L 260,240 A 15 5 0 0 0 286,240 L 291,195 Z" fill="url(#potGrad)" />
+    <ellipse cx="273" cy="195" rx="18" ry="6" fill="#fed7aa" />
+    <ellipse cx="273" cy="196" rx="16" ry="5" fill="#78350f" opacity="0.8" />
+
+    <!-- Stems & Broad Green Leaves -->
+    <path d="M 273,195 Q 265,160 252,140" stroke="#15803d" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M 273,195 Q 282,150 286,120" stroke="#16a34a" stroke-width="3" stroke-linecap="round" />
+    <path d="M 273,195 Q 295,165 305,150" stroke="#15803d" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Big Leaves -->
+    <!-- Leaf 1 -->
+    <path d="M 252,140 C 240,130 240,110 255,115 C 265,120 265,135 252,140 Z" fill="#22c55e" />
+    <!-- Leaf 2 (Tall) -->
+    <path d="M 286,120 C 280,100 295,95 300,108 C 305,118 295,130 286,120 Z" fill="#16a34a" />
+    <!-- Leaf 3 -->
+    <path d="M 305,150 C 315,140 320,155 312,165 C 305,170 298,160 305,150 Z" fill="#4ade80" />
+  </g>
+</svg>

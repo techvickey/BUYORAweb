@@ -1,0 +1,6 @@
+{
+  "name": "NEXORA - Modern E-Commerce Platform",
+  "description": "A complete, modern e-commerce platform built with Django, SQLite, vanilla JavaScript, and pure CSS featuring Email+OTP and Continue with Google authentication, product catalogs, shopping cart, wishlist, checkout, orders, reviews, and custom admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

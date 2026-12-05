@@ -1,0 +1,592 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if query %}Search: "{{ query }}" | {% elif selected_category %}{{ selected_category.name }} | {% endif %}Online Shopping | BUYORA
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- 1. Top Horizontal Department Sub-Navigation Bar -->
+<nav class="amazon-dept-subnav" aria-label="Department Sub-Navigation">
+  <div class="container dept-subnav-flex">
+    <a href="{% url 'product_list' %}" class="dept-link-main {% if not selected_category_slug %}active{% endif %}">
+      All Departments
+    </a>
+    <div class="dept-sub-scroll">
+      {% for cat in all_categories %}
+        <a href="{% url 'category_detail' cat.slug %}" class="dept-sub-item {% if selected_category_slug == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Breadcrumbs -->
+  <nav class="catalog-breadcrumbs" aria-label="Breadcrumb">
+    <ol class="breadcrumb-list">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-separator">&#8250;</li>
+      <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Catalog</a></li>
+      {% if selected_category %}
+        <li class="breadcrumb-separator">&#8250;</li>
+        <li class="breadcrumb-item active" aria-current="page">{{ selected_category.name }}</li>
+      {% endif %}
+      {% if query %}
+        <li class="breadcrumb-separator">&#8250;</li>
+        <li class="breadcrumb-item active" aria-current="page"><span class="query-highlight">"{{ query }}"</span></li>
+      {% endif %}
+    </ol>
+  </nav>
+
+  <div class="catalog-layout">
+
+    <!-- Mobile Filter Drawer Backdrop -->
+    <div class="filter-drawer-backdrop" id="filterDrawerBackdrop" onclick="window.closeCatalogFilters && window.closeCatalogFilters()"></div>
+
+    <!-- ========================================================================
+         2. AMAZON-STYLE FILTER SIDEBAR (Clean Structure & Perfect Alignment)
+         ======================================================================== -->
+    <aside class="filter-sidebar" id="catalogFilterSidebar" aria-label="Filter Catalog">
+      <div class="filter-header">
+        <h3 class="filter-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          Filters
+        </h3>
+        <div style="display: flex; align-items: center; gap: 0.45rem;">
+          {% if selected_brands or selected_category or min_price or max_price or rating_filter %}
+            <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}" class="filter-reset-btn" title="Clear all active filters">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              Clear All
+            </a>
+          {% elif query %}
+            <a href="{% url 'product_list' %}" class="filter-reset-btn" title="Reset search">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+              Reset Search
+            </a>
+          {% endif %}
+          <button type="button" class="filter-drawer-close-btn" onclick="window.closeCatalogFilters && window.closeCatalogFilters()" aria-label="Close filters">&times;</button>
+        </div>
+      </div>
+
+      <form action="{% url 'product_list' %}" method="GET" id="catalog-filter-form">
+        {% if query %}
+          <input type="hidden" name="q" value="{{ query }}">
+        {% endif %}
+        {% if sort_by %}
+          <input type="hidden" name="sort" value="{{ sort_by }}">
+        {% endif %}
+        {% if selected_category_slug %}
+          <input type="hidden" name="category" value="{{ selected_category_slug }}">
+        {% endif %}
+        {% if rating_filter %}
+          <input type="hidden" name="rating" value="{{ rating_filter }}">
+        {% endif %}
+
+        <!-- Category Hierarchy -->
+        <div class="filter-group">
+          <div class="filter-group-header">
+            <h4 class="filter-group-title">Category</h4>
+            {% if selected_category %}
+              <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="filter-clear-btn">Clear</a>
+            {% endif %}
+          </div>
+
+          {% if selected_category %}
+            <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}" class="filter-category-back">
+              <span>&lsaquo; All Categories</span>
+            </a>
+            <div class="filter-category-current-badge">
+              {{ selected_category.name }}
+            </div>
+          {% elif query %}
+            <div class="filter-query-note">
+              Matching for <strong>"{{ query }}"</strong>
+            </div>
+          {% endif %}
+          
+          <ul class="filter-category-list">
+            {% for cat in all_categories %}
+              <li>
+                <a href="{% url 'product_list' %}?category={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}&sort={{ sort_by }}" class="filter-cat-row {% if selected_category_slug == cat.slug %}active{% endif %}">
+                  <span>{{ cat.name }}</span>
+                  {% if cat.matching_count %}
+                    <span class="filter-count-badge">{{ cat.matching_count }}</span>
+                  {% endif %}
+                </a>
+              </li>
+            {% empty %}
+              <li class="filter-empty-state">No matching categories</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- NEXORA Prime / Fast Delivery -->
+        <div class="filter-group">
+          <h4 class="filter-group-title">Delivery Day</h4>
+          <label class="filter-prime-card">
+            <input type="checkbox" name="prime" value="1" checked onchange="document.getElementById('catalog-filter-form').submit();" class="filter-checkbox-input" style="accent-color: #007185;">
+            <div class="prime-details">
+              <span class="prime-badge-text">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>prime</span>
+              </span>
+              <span class="prime-desc">Eligible for Free Delivery</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Brands Filter with Dynamic Search Scope -->
+        <div class="filter-group">
+          <div class="filter-group-header">
+            <h4 class="filter-group-title">Brands</h4>
+            {% if selected_brands %}
+              <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="filter-clear-btn">Clear</a>
+            {% endif %}
+          </div>
+
+          <div class="filter-brands-list">
+            {% if brand_items %}
+              {% for b in brand_items %}
+                <label class="filter-brand-row {% if b.name in selected_brands or selected_brand == b.name %}active{% endif %}">
+                  <div class="brand-left">
+                    <input 
+                      type="checkbox" 
+                      name="brand" 
+                      value="{{ b.name }}" 
+                      {% if b.name in selected_brands or selected_brand == b.name %}checked{% endif %}
+                      onchange="document.getElementById('catalog-filter-form').submit();"
+                      class="filter-checkbox-input"
+                    >
+                    <span class="brand-label" title="{{ b.name }}">{{ b.name }}</span>
+                  </div>
+                  <span class="filter-count-badge">{{ b.count }}</span>
+                </label>
+              {% endfor %}
+            {% else %}
+              <p class="filter-empty-state">No direct matching brands</p>
+            {% endif %}
+          </div>
+
+          <div class="brand-shortcut-wrap">
+            <a href="#allBrandSuggestionsCard" class="brand-shortcut-link">
+              <span>See all {{ all_store_brands|length }} brand suggestions</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Customer Reviews Filter -->
+        <div class="filter-group">
+          <h4 class="filter-group-title" style="margin-bottom: 0.65rem;">Customer Reviews</h4>
+          <a href="{% url 'product_list' %}?rating=4{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort={{ sort_by }}" class="filter-stars-row {% if rating_filter == '4' %}active{% endif %}">
+            <span class="filter-stars-gold">&#9733;&#9733;&#9733;&#9733;&#9734;</span>
+            <span class="filter-stars-text">&amp; Up</span>
+          </a>
+          <a href="{% url 'product_list' %}?rating=3{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort={{ sort_by }}" class="filter-stars-row {% if rating_filter == '3' %}active{% endif %}">
+            <span class="filter-stars-gold">&#9733;&#9733;&#9733;&#9734;&#9734;</span>
+            <span class="filter-stars-text">&amp; Up</span>
+          </a>
+          <a href="{% url 'product_list' %}?rating=2{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort={{ sort_by }}" class="filter-stars-row {% if rating_filter == '2' %}active{% endif %}">
+            <span class="filter-stars-gold">&#9733;&#9733;&#9734;&#9734;&#9734;</span>
+            <span class="filter-stars-text">&amp; Up</span>
+          </a>
+        </div>
+
+        <!-- Item Condition -->
+        <div class="filter-group">
+          <h4 class="filter-group-title" style="margin-bottom: 0.65rem;">Item Condition</h4>
+          <label class="filter-brand-row" style="cursor: default;">
+            <div class="brand-left">
+              <input type="checkbox" checked disabled class="filter-checkbox-input" style="opacity: 0.8;">
+              <span class="brand-label">New</span>
+            </div>
+            <span class="filter-count-badge" style="background: #ECFDF5; color: #047857; font-size: 0.6875rem;">100%</span>
+          </label>
+        </div>
+
+        <!-- Price Range -->
+        <div class="filter-group">
+          <h4 class="filter-group-title" style="margin-bottom: 0.65rem;">Price</h4>
+          <a href="{% url 'product_list' %}?max_price=1000{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}&sort={{ sort_by }}" class="filter-price-link {% if max_price == '1000' and not min_price %}active{% endif %}">Under &#8377;1,000</a>
+          <a href="{% url 'product_list' %}?min_price=1000&max_price=5000{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}&sort={{ sort_by }}" class="filter-price-link {% if min_price == '1000' and max_price == '5000' %}active{% endif %}">&#8377;1,000 - &#8377;5,000</a>
+          <a href="{% url 'product_list' %}?min_price=5000&max_price=10000{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}&sort={{ sort_by }}" class="filter-price-link {% if min_price == '5000' and max_price == '10000' %}active{% endif %}">&#8377;5,000 - &#8377;10,000</a>
+          <a href="{% url 'product_list' %}?min_price=10000{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}&sort={{ sort_by }}" class="filter-price-link {% if min_price == '10000' and not max_price %}active{% endif %}">Over &#8377;10,000</a>
+
+          <div class="price-inputs">
+            <input type="number" name="min_price" value="{{ min_price|default:'' }}" placeholder="Min &#8377;" class="price-input" min="0">
+            <span style="color: #94A3B8; font-size: 0.8125rem;">-</span>
+            <input type="number" name="max_price" value="{{ max_price|default:'' }}" placeholder="Max &#8377;" class="price-input" min="0">
+            <button type="submit" class="btn-price-apply">Go</button>
+          </div>
+        </div>
+
+        <!-- Stock Availability -->
+        <div class="filter-group">
+          <h4 class="filter-group-title" style="margin-bottom: 0.65rem;">Availability</h4>
+          <label class="filter-brand-row">
+            <div class="brand-left">
+              <input type="checkbox" name="availability" value="in_stock" {% if availability == 'in_stock' %}checked{% endif %} onchange="document.getElementById('catalog-filter-form').submit();" class="filter-checkbox-input">
+              <span class="brand-label">In Stock Only</span>
+            </div>
+            <span class="filter-count-badge" style="background: #ECFDF5; color: #047857; font-size: 0.6875rem;">Ready</span>
+          </label>
+        </div>
+
+      </form>
+
+      <!-- ========================================================================
+           ALL BRAND SUGGESTIONS (After Filter Section)
+           ======================================================================== -->
+      <div id="allBrandSuggestionsCard" class="brand-suggestions-card" style="margin-top: 1.25rem; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.15rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+          <h4 style="font-size: 0.875rem; font-weight: 700; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-sans) !important;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            Brand Suggestions
+          </h4>
+          <span style="font-size: 0.72rem; color: #2563EB; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 9999px; font-weight: 700;">
+            {{ all_store_brands|length }} Brands
+          </span>
+        </div>
+        <p style="font-size: 0.75rem; color: #64748B; margin: 0 0 0.75rem 0; line-height: 1.4;">
+          Discover and filter by all store brands:
+        </p>
+
+        <!-- Quick Live Filter for Brands -->
+        <div style="position: relative; margin-bottom: 0.75rem;">
+          <input 
+            type="text" 
+            id="brandFilterInput" 
+            placeholder="Search all brands..." 
+            style="width: 100%; font-size: 0.8125rem; padding: 0.45rem 0.65rem 0.45rem 2rem; border: 1px solid #CBD5E1; border-radius: 6px; outline: none; background: #F8FAFC; box-sizing: border-box; transition: border-color 0.2s;"
+            oninput="filterBrandSuggestions(this.value)"
+          >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" style="position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%); pointer-events: none;">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+
+        <!-- Interactive Brand Suggestions Chips -->
+        <div id="brandChipsList" style="display: flex; flex-wrap: wrap; gap: 0.35rem; max-height: 280px; overflow-y: auto; padding-right: 2px; scrollbar-width: thin;">
+          {% for b in all_store_brands %}
+            <a 
+              href="{% url 'product_list' %}?brand={{ b.name }}" 
+              class="brand-suggestion-pill {% if b.name in selected_brands or selected_brand == b.name %}active-brand-pill{% endif %}"
+              data-brand="{{ b.name|lower }}"
+              title="Explore {{ b.name }} ({{ b.count }} products)"
+              style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; padding: 0.22rem 0.55rem; border-radius: 9999px; text-decoration: none; transition: all 0.15s ease; {% if b.name in selected_brands or selected_brand == b.name %}background: #2563EB; color: #FFFFFF; font-weight: 600; border: 1px solid #2563EB;{% else %}background: #F1F5F9; color: #334155; font-weight: 500; border: 1px solid #E2E8F0;{% endif %}"
+            >
+              <span>{{ b.name }}</span>
+              <span style="font-size: 0.6875rem; opacity: 0.85; {% if b.name in selected_brands or selected_brand == b.name %}background: rgba(255,255,255,0.25); color: #fff;{% else %}background: rgba(0,0,0,0.06); color: #64748B;{% endif %} padding: 1px 5px; border-radius: 9999px;">{{ b.count }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========================================================================
+         3. PRODUCT CATALOG GRID & RESULTS (Image 2 style)
+         ======================================================================== -->
+    <section aria-label="Catalog Results" style="min-width: 0;">
+      
+      <!-- Results Toolbar (Image 2 style) -->
+      <div class="catalog-toolbar">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="button" class="mobile-filter-toggle-btn" onclick="window.openCatalogFilters && window.openCatalogFilters()" aria-label="Open product filters">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            <span>Filters</span>
+          </button>
+          <div class="results-count">
+            1-{{ products|length }} of {{ total_results }} results for 
+            <span class="results-keyword">
+              {% if query %}"{{ query }}"{% elif selected_category %}{{ selected_category.name }}{% else %}Bestselling truly wireless earbuds &amp; lifestyle{% endif %}
+            </span>
+          </div>
+        </div>
+
+        <!-- Sort Select -->
+        <div class="sort-group">
+          <label for="sort-select-input" class="sort-label">Sort by:</label>
+          <select 
+            id="sort-select-input" 
+            class="sort-select" 
+            onchange="location = this.value;"
+          >
+            <option value="{% url 'product_list' %}?sort=popular{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" {% if sort_by == 'popular' or not sort_by %}selected{% endif %}>Featured</option>
+            <option value="{% url 'product_list' %}?sort=price_low{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="{% url 'product_list' %}?sort=price_high{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+            <option value="{% url 'product_list' %}?sort=rating{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" {% if sort_by == 'rating' %}selected{% endif %}>Avg. Customer Review</option>
+            <option value="{% url 'product_list' %}?sort=newest{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Filters Bar -->
+      {% if selected_brands or selected_category or min_price or max_price or rating_filter %}
+        <div class="active-filters-bar" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1.25rem; padding: 0.6rem 0.85rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;">
+          <span style="font-size: 0.8125rem; font-weight: 600; color: #475569;">Active Filters:</span>
+          
+          {% if selected_category %}
+            <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort={{ sort_by }}" style="display: inline-flex; align-items: center; gap: 0.35rem; background: #FFFFFF; border: 1px solid #CBD5E1; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.8125rem; color: #0F172A; text-decoration: none;">
+              Category: {{ selected_category.name }}
+              <span style="color: #94A3B8; font-weight: bold; margin-left: 2px;">&times;</span>
+            </a>
+          {% endif %}
+
+          {% for b in selected_brands %}
+            <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% for ob in selected_brands %}{% if ob != b %}&brand={{ ob }}{% endif %}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort={{ sort_by }}" style="display: inline-flex; align-items: center; gap: 0.35rem; background: #EFF6FF; border: 1px solid #93C5FD; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.8125rem; color: #1D4ED8; font-weight: 500; text-decoration: none;">
+              Brand: {{ b }}
+              <span style="color: #1D4ED8; font-weight: bold; margin-left: 2px;">&times;</span>
+            </a>
+          {% endfor %}
+
+          {% if min_price or max_price %}
+            <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}&sort={{ sort_by }}" style="display: inline-flex; align-items: center; gap: 0.35rem; background: #FFFFFF; border: 1px solid #CBD5E1; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.8125rem; color: #0F172A; text-decoration: none;">
+              Price: {% if min_price %}₹{{ min_price }}{% else %}₹0{% endif %} - {% if max_price %}₹{{ max_price }}{% else %}+{% endif %}
+              <span style="color: #94A3B8; font-weight: bold; margin-left: 2px;">&times;</span>
+            </a>
+          {% endif %}
+
+          {% if rating_filter %}
+            <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}{% for b in selected_brands %}&brand={{ b }}{% endfor %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort={{ sort_by }}" style="display: inline-flex; align-items: center; gap: 0.35rem; background: #FFFFFF; border: 1px solid #CBD5E1; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.8125rem; color: #0F172A; text-decoration: none;">
+              Rating: {{ rating_filter }}★ &amp; Up
+              <span style="color: #94A3B8; font-weight: bold; margin-left: 2px;">&times;</span>
+            </a>
+          {% endif %}
+
+          <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}" style="font-size: 0.75rem; color: #DC2626; text-decoration: underline; margin-left: auto; font-weight: 500;">
+            Clear all filters
+          </a>
+        </div>
+      {% endif %}
+
+      <!-- Products Grid (100% UNIFORM BOX SIZES & HIGH LEGIBILITY FONTS) -->
+      {% if products %}
+        <div class="catalog-products-grid">
+          {% for product in products %}
+            <div class="product-card" id="product-{{ product.id }}">
+              
+              <!-- Fixed 240px Image Frame with Object-Fit Contain -->
+              <div class="product-image-wrap">
+                <a href="{% url 'product_detail' product.slug %}" title="{{ product.name }}">
+                  <img 
+                    src="{{ product.get_image_url }}" 
+                    alt="{{ product.name }}" 
+                    class="product-image"
+                    loading="lazy"
+                    onerror="this.src='{% static 'images/placeholder.svg' %}'"
+                  >
+                </a>
+
+                <!-- Badges -->
+                <div class="product-badges">
+                  {% if product.discount_price and product.discount_percent > 0 %}
+                    <span class="badge badge-discount">{{ product.discount_percent }}% OFF</span>
+                  {% endif %}
+                  {% if product.is_low_stock %}
+                    <span class="badge badge-low-stock">Only {{ product.stock_quantity }} Left</span>
+                  {% elif product.stock_quantity <= 0 %}
+                    <span class="badge badge-out-stock">Out of Stock</span>
+                  {% endif %}
+                </div>
+
+                <!-- Wishlist Toggle -->
+                <button 
+                  type="button" 
+                  class="wishlist-toggle-btn ajax-wishlist-toggle {% if product.id in user_wishlist_ids %}active{% endif %}" 
+                  data-action="toggle-wishlist"
+                  data-product-id="{{ product.id }}"
+                  data-url="{% url 'toggle_wishlist' product.id %}"
+                  aria-label="{% if product.id in user_wishlist_ids %}Remove from Wishlist{% else %}Save to Wishlist{% endif %}"
+                  title="{% if product.id in user_wishlist_ids %}Remove from Wishlist{% else %}Save to Wishlist{% endif %}"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if product.id in user_wishlist_ids %}#EF4444{% else %}none{% endif %}" stroke="{% if product.id in user_wishlist_ids %}#EF4444{% else %}currentColor{% endif %}" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Product Info Body -->
+              <div class="product-info">
+                
+                <!-- Color Swatch Dots (Image 2 style) -->
+                <div class="card-color-swatches" aria-label="Available Colors">
+                  <span class="swatch-dot active" style="background: #1E293B;" title="Midnight Black"></span>
+                  <span class="swatch-dot" style="background: #CBD5E1;" title="Misty Silver"></span>
+                  <span class="swatch-dot" style="background: #1D4ED8;" title="Ocean Blue"></span>
+                  <span class="swatch-dot" style="background: #475569;" title="Deep Grey"></span>
+                  <span class="swatch-count-more">+3</span>
+                </div>
+
+                <!-- Company Name & Category Badge -->
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+                  <span style="font-size: 0.71875rem; color: #64748B; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em;">
+                    {{ product.category.name }}
+                  </span>
+                  <!-- Company Name Badge -->
+                  <span style="display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.71875rem; color: #065F46; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 1px 6px; border-radius: 4px; font-weight: 600;" title="Sold by {{ product.company.name|default:'Official Store' }}">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    </svg>
+                    <span>{{ product.company.name|default:"BUYORA Official" }}</span>
+                  </span>
+                </div>
+
+                <!-- Product Name: Crisp Sans-Serif with Strict 2-Line Clamp -->
+                <a href="{% url 'product_detail' product.slug %}" class="product-name" title="{{ product.name }}">
+                  {{ product.name }}
+                </a>
+
+                <!-- Stock Status Indicator -->
+                <div style="font-size: 0.75rem; margin-bottom: 0.25rem;">
+                  {% if product.stock_quantity > 0 %}
+                    <span style="color: #059669; font-weight: 600;">&#9679; In Stock</span>
+                  {% else %}
+                    <span style="color: #DC2626; font-weight: 700;">&#9679; Out of Stock</span>
+                  {% endif %}
+                </div>
+
+                <!-- Rating & Review Count -->
+                <div class="product-rating">
+                  {% if product.review_count > 0 %}
+                    <span class="rating-num">{{ product.average_rating }}</span>
+                    <div class="rating-stars" aria-label="Rating">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+                    <a href="{% url 'product_detail' product.slug %}#reviews" class="rating-count">({{ product.review_count }})</a>
+                  {% else %}
+                    <span style="font-size: 0.75rem; color: #9CA3AF;">No reviews yet</span>
+                  {% endif %}
+                </div>
+
+                <!-- Price Row: Large Bold Price + MRP + Discount % -->
+                <div class="product-price-row">
+                  <span class="current-price">{{ product.effective_price|inr }}</span>
+                  {% if product.discount_price and product.discount_price < product.price %}
+                    <span class="original-price">{{ product.price|inr }}</span>
+                    <span class="discount-tag">({{ product.discount_percent }}% off)</span>
+                  {% endif %}
+                </div>
+
+                <!-- Prime / Delivery Tag -->
+                <div class="prime-delivery-row">
+                  <span class="prime-tag">&#10003;prime</span>
+                  <span class="delivery-sub">FREE Delivery by Tomorrow</span>
+                </div>
+
+                <!-- Action Button Aligned at Bottom -->
+                <div class="product-card-actions">
+                  <form action="{% url 'add_to_cart' product.id %}" method="POST" class="ajax-add-to-cart" style="width: 100%;">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button 
+                      type="submit" 
+                      class="btn-amazon-cart"
+                      {% if product.stock_quantity <= 0 %}disabled style="opacity:0.6; cursor:not-allowed;"{% endif %}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                      </svg>
+                      <span>{% if product.stock_quantity <= 0 %}Out of Stock{% else %}Add to Cart{% endif %}</span>
+                    </button>
+                  </form>
+                </div>
+
+              </div>
+
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <!-- Empty State Box -->
+        <div class="empty-state-box">
+          <div class="empty-state-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3 class="empty-state-title">No matching products found</h3>
+          <p class="empty-state-text">
+            We couldn't find anything matching your selected filters. Try broadening your keywords or clearing the active filters.
+          </p>
+          <a href="{% url 'product_list' %}" class="btn-price-apply" style="display: inline-block; padding: 0.65rem 1.5rem; text-decoration: none;">Reset All Filters</a>
+        </div>
+      {% endif %}
+
+      <!-- Bottom Brand Suggestions Shelf -->
+      <div style="margin-top: 2.5rem; padding: 1.25rem; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <div>
+            <h4 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0;">Explore All Brands in Store</h4>
+            <p style="font-size: 0.8125rem; color: #64748B; margin: 0.25rem 0 0 0;">Select any brand below to view its exclusive collection</p>
+          </div>
+          <span style="font-size: 0.8125rem; color: #64748B;">{{ all_store_brands|length }} Brands Available</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
+          {% for b in all_store_brands %}
+            <a 
+              href="{% url 'product_list' %}?brand={{ b.name }}" 
+              style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 9999px; font-size: 0.8125rem; color: #1E293B; text-decoration: none; font-weight: 500; transition: all 0.15s ease;"
+              onmouseover="this.style.borderColor='#2563EB'; this.style.color='#2563EB';"
+              onmouseout="this.style.borderColor='#CBD5E1'; this.style.color='#1E293B';"
+            >
+              <span>{{ b.name }}</span>
+              <span style="font-size: 0.6875rem; color: #64748B; background: #F1F5F9; padding: 1px 6px; border-radius: 9999px;">{{ b.count }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<script>
+  function filterBrandSuggestions(q) {
+    var query = (q || '').toLowerCase().trim();
+    var pills = document.querySelectorAll('.brand-suggestion-pill');
+    pills.forEach(function(pill) {
+      var brand = pill.getAttribute('data-brand') || '';
+      if (!query || brand.indexOf(query) !== -1) {
+        pill.style.display = 'inline-flex';
+      } else {
+        pill.style.display = 'none';
+      }
+    });
+  }
+
+  (function() {
+    var sidebar = document.getElementById('catalogFilterSidebar');
+    var backdrop = document.getElementById('filterDrawerBackdrop');
+    window.openCatalogFilters = function() {
+      if (sidebar) sidebar.classList.add('open');
+      if (backdrop) backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+    window.closeCatalogFilters = function() {
+      if (sidebar) sidebar.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && sidebar && sidebar.classList.contains('open')) {
+        window.closeCatalogFilters();
+      }
+    });
+  })();
+</script>
+{% endblock %}

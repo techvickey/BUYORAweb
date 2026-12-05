@@ -1,0 +1,101 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Manage Categories | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Store Categories</h1>
+    <p class="admin-page-subtitle">Organize products into intuitive collections and navigational departments.</p>
+  </div>
+</div>
+
+<div class="admin-two-col-grid ratio-1-2">
+  
+  <!-- Add Category Form -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2 class="admin-card-title">Add New Category</h2>
+    </div>
+    <div class="admin-card-body">
+      <form action="{% url 'admin_categories' %}" method="POST">
+        {% csrf_token %}
+        <div class="admin-form-group">
+          <label class="admin-form-label">Category Name *</label>
+          <input type="text" name="name" class="admin-form-control" placeholder="e.g. Footwear & Boots" required>
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Category Image URL</label>
+          <input type="url" name="image_url" class="admin-form-control" placeholder="https://images.unsplash.com/...">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Description</label>
+          <textarea name="description" rows="3" class="admin-form-control" placeholder="Brief description for category banner..."></textarea>
+        </div>
+        <button type="submit" class="btn-admin-primary" style="width: 100%; justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Create Category</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Existing Categories List -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h2 class="admin-card-title">Active Departments ({{ categories.count }})</h2>
+    </div>
+    <div class="admin-table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Slug</th>
+            <th>Product Count</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat in categories %}
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <img src="{{ cat.get_image_url }}" alt="{{ cat.name }}" class="admin-prod-thumb">
+                  <div>
+                    <div style="font-weight: 600; color: var(--admin-text-main);">{{ cat.name }}</div>
+                    <div style="font-size: 0.75rem; color: var(--admin-text-muted);">{{ cat.description|truncatechars:45 }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <code style="background: var(--admin-body-bg); padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.75rem; border: 1px solid var(--admin-border);">
+                  /category/{{ cat.slug }}/
+                </code>
+              </td>
+              <td>
+                <span class="admin-badge info">{{ cat.products.count }} Products</span>
+              </td>
+              <td>
+                <span class="admin-badge success">Live</span>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" style="text-align: center; padding: 2rem; color: var(--admin-text-muted);">
+                No categories created yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,366 @@
+<!-- Reusable Dynamic Product Specifications Editor (Works in Admin & Seller Add/Edit forms) -->
+<style>
+  .specs-editor-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #E2E8F0;
+    margin-bottom: 1.25rem;
+  }
+  .specs-editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+  .specs-editor-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0 0 0.2rem 0;
+  }
+  .specs-editor-help {
+    font-size: 0.75rem;
+    color: #64748B;
+    margin: 0;
+  }
+  .specs-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+  .specs-preset-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    margin-right: 0.25rem;
+  }
+  .specs-preset-btn {
+    background: #FFFFFF;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .specs-preset-btn:hover {
+    border-color: #FF6B00;
+    color: #FF6B00;
+    background: #FFF7ED;
+  }
+  .specs-preset-btn.active {
+    background: #FF6B00;
+    color: #FFFFFF;
+    border-color: #FF6B00;
+  }
+  .specs-rows-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+  }
+  .spec-row-item {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr auto;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  @media (max-width: 640px) {
+    .spec-row-item {
+      grid-template-columns: 1fr auto;
+    }
+    .spec-row-item .spec-val-input {
+      grid-column: 1 / -1;
+    }
+  }
+  .spec-key-input,
+  .spec-val-input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.8125rem;
+    color: #0F172A;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  .spec-key-input {
+    font-weight: 600;
+    background: #F8FAFC;
+  }
+  .spec-key-input:focus,
+  .spec-val-input:focus {
+    border-color: #FF6B00;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.14);
+  }
+  .spec-remove-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #64748B;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .spec-remove-btn:hover {
+    background: #FEE2E2;
+    color: #DC2626;
+    border-color: #FECACA;
+  }
+  .specs-add-row-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #FFFFFF;
+    color: #FF6B00;
+    border: 1px dashed #FF6B00;
+    border-radius: 6px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .specs-add-row-btn:hover {
+    background: #FFF7ED;
+  }
+</style>
+
+<div class="specs-editor-section" id="productSpecsEditor">
+  <div class="specs-editor-header">
+    <div>
+      <div class="specs-editor-title">Product Details &amp; Technical Specifications</div>
+      <p class="specs-editor-help">Select a product type preset or add custom details (e.g. OS, Processor, RAM, Graphics Card, In The Box). Filled rows will display on the product page.</p>
+    </div>
+  </div>
+
+  <!-- Quick-Fill Presets -->
+  <div class="specs-preset-bar">
+    <span class="specs-preset-label">Quick Template:</span>
+    <button type="button" class="specs-preset-btn" data-preset="laptop">Laptop</button>
+    <button type="button" class="specs-preset-btn" data-preset="phone">Phone / Mobile</button>
+    <button type="button" class="specs-preset-btn" data-preset="fashion">Fashion / Apparel</button>
+    <button type="button" class="specs-preset-btn" data-preset="footwear">Footwear</button>
+    <button type="button" class="specs-preset-btn" data-preset="watch">Watch / Accessories</button>
+    <button type="button" class="specs-preset-btn" data-preset="electronics">Electronics / Audio</button>
+    <button type="button" class="specs-preset-btn" data-preset="home">Home &amp; Living</button>
+  </div>
+
+  <!-- Dynamic Key-Value Rows -->
+  <div class="specs-rows-container" id="specsRowsContainer"></div>
+
+  <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center;">
+    <button type="button" class="specs-add-row-btn" id="btnAddSpecRow">
+      + Add Specification Row
+    </button>
+    <button type="button" id="btnClearEmptySpecs" style="background: none; border: none; color: #64748B; font-size: 0.75rem; font-weight: 600; cursor: pointer; text-decoration: underline;">
+      Clear Empty Rows
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('specsRowsContainer');
+  const addBtn = document.getElementById('btnAddSpecRow');
+  const clearBtn = document.getElementById('btnClearEmptySpecs');
+  const presetBtns = document.querySelectorAll('#productSpecsEditor .specs-preset-btn');
+
+  if (!container) return;
+
+  const SPEC_PRESETS = {
+    laptop: [
+      { key: 'Model Name', placeholder: 'e.g. ROG Strix G16 / Inspiron 15' },
+      { key: 'Laptop Type', placeholder: 'e.g. Gaming Laptop / Ultrabook / Everyday Laptop' },
+      { key: 'Operating System', placeholder: 'e.g. Windows 11 Home / macOS / DOS' },
+      { key: 'Processor', placeholder: 'e.g. Intel Core i5 13th Gen / Core i3 / AMD Ryzen 7' },
+      { key: 'RAM', placeholder: 'e.g. 16 GB DDR5 (Expandable up to 32 GB)' },
+      { key: 'Storage', placeholder: 'e.g. 512 GB NVMe M.2 SSD' },
+      { key: 'Graphics Card', placeholder: 'e.g. NVIDIA GeForce RTX 4050 6GB / Intel Iris Xe' },
+      { key: 'Display', placeholder: 'e.g. 15.6 inch Full HD 144Hz IPS Anti-Glare' },
+      { key: 'Color', placeholder: 'e.g. Eclipse Gray / Matte Black / Silver' },
+      { key: 'Battery & Weight', placeholder: 'e.g. 56Wh Battery, 1.8 kg' },
+      { key: 'In The Box', placeholder: 'e.g. Laptop, Power Adapter, Power Cord, User Manual, Warranty Card' },
+      { key: 'Warranty', placeholder: 'e.g. 1 Year Onsite Manufacturer Warranty' }
+    ],
+    phone: [
+      { key: 'Model Name', placeholder: 'e.g. Galaxy S24 / iPhone 15 / OnePlus 12R' },
+      { key: 'Operating System', placeholder: 'e.g. Android 14 / iOS 17' },
+      { key: 'Processor', placeholder: 'e.g. Snapdragon 8 Gen 3 / A16 Bionic / Dimensity 8300' },
+      { key: 'RAM', placeholder: 'e.g. 8 GB / 12 GB LPDDR5X' },
+      { key: 'Internal Storage', placeholder: 'e.g. 128 GB / 256 GB UFS 4.0' },
+      { key: 'Display', placeholder: 'e.g. 6.7 inch AMOLED 120Hz FHD+' },
+      { key: 'Rear Camera', placeholder: 'e.g. 50MP OIS Main + 12MP Ultra-Wide + 8MP Telephoto' },
+      { key: 'Front Camera', placeholder: 'e.g. 32MP Selfie Camera' },
+      { key: 'Battery & Charging', placeholder: 'e.g. 5000 mAh with 67W Fast Charging' },
+      { key: 'Network & SIM', placeholder: 'e.g. 5G Dual SIM (Nano + Nano), Wi-Fi 6, Bluetooth 5.3' },
+      { key: 'Color', placeholder: 'e.g. Titanium Black / Emerald Green' },
+      { key: 'In The Box', placeholder: 'e.g. Handset, USB Type-C Cable, Charger Adapter, SIM Ejector Pin, Protective Case, User Guide' },
+      { key: 'Warranty', placeholder: 'e.g. 1 Year Manufacturer Warranty for Device & 6 Months for Accessories' }
+    ],
+    fashion: [
+      { key: 'Fabric / Material', placeholder: 'e.g. 100% Pure Kanchipuram Silk / Egyptian Cotton' },
+      { key: 'Pattern / Weave', placeholder: 'e.g. Traditional Zari Woven Pallu / Solid / Printed' },
+      { key: 'Fit / Style', placeholder: 'e.g. Regular Fit / Slim Fit / Traditional Drape' },
+      { key: 'Color', placeholder: 'e.g. Rani Pink & Gold / Midnight Navy' },
+      { key: 'Occasion', placeholder: 'e.g. Festive, Wedding, Casual, Formal' },
+      { key: 'Wash & Care', placeholder: 'e.g. Dry Clean Only / Gentle Machine Wash' },
+      { key: 'In The Box', placeholder: 'e.g. 1 Saree with Unstitched Blouse Piece / 1 Shirt' }
+    ],
+    footwear: [
+      { key: 'Outer Material', placeholder: 'e.g. Breathable Mesh / Genuine Leather' },
+      { key: 'Sole Material', placeholder: 'e.g. Cushioned EVA Rubber Sole' },
+      { key: 'Closure Type', placeholder: 'e.g. Lace-Up / Slip-On' },
+      { key: 'Occasion / Type', placeholder: 'e.g. Running, Casual, Formal' },
+      { key: 'Color', placeholder: 'e.g. Triple White / Core Black' },
+      { key: 'Care Instructions', placeholder: 'e.g. Wipe with clean dry cloth' },
+      { key: 'In The Box', placeholder: 'e.g. 1 Pair of Shoes, Brand Box' }
+    ],
+    watch: [
+      { key: 'Movement Type', placeholder: 'e.g. Japanese Quartz / Automatic / Smartwatch' },
+      { key: 'Dial / Case Material', placeholder: 'e.g. Stainless Steel / Sapphire Glass' },
+      { key: 'Strap Material', placeholder: 'e.g. Genuine Leather / Metal Bracelet / Silicone' },
+      { key: 'Water Resistance', placeholder: 'e.g. 5 ATM (50 Meters) / IP68' },
+      { key: 'Color', placeholder: 'e.g. Silver Dial with Black Strap' },
+      { key: 'In The Box', placeholder: 'e.g. 1 Watch, Presentation Box, User Manual, Warranty Card' },
+      { key: 'Warranty', placeholder: 'e.g. 2 Years Manufacturer Warranty' }
+    ],
+    electronics: [
+      { key: 'Model Name', placeholder: 'e.g. WH-1000XM5 / SoundLink Max' },
+      { key: 'Connectivity', placeholder: 'e.g. Bluetooth 5.3, AUX 3.5mm, USB-C' },
+      { key: 'Battery Life', placeholder: 'e.g. Up to 30 Hours Playback' },
+      { key: 'Special Features', placeholder: 'e.g. Active Noise Cancellation, Fast Charge, IPX5' },
+      { key: 'Color', placeholder: 'e.g. Matte Black / Silver' },
+      { key: 'In The Box', placeholder: 'e.g. Main Unit, USB-C Charging Cable, Carrying Case, User Manual' },
+      { key: 'Warranty', placeholder: 'e.g. 1 Year Manufacturer Warranty' }
+    ],
+    home: [
+      { key: 'Material', placeholder: 'e.g. Solid Teak Wood / Borosilicate Glass / Ceramic' },
+      { key: 'Dimensions', placeholder: 'e.g. 45 cm x 30 cm x 15 cm' },
+      { key: 'Weight', placeholder: 'e.g. 1.2 kg' },
+      { key: 'Color / Finish', placeholder: 'e.g. Warm Walnut / Matte Ivory' },
+      { key: 'Care Instructions', placeholder: 'e.g. Wipe clean with damp cloth' },
+      { key: 'In The Box', placeholder: 'e.g. 1 Main Product, Mounting Kit / Care Card' }
+    ]
+  };
+
+  function createSpecRow(key = '', value = '', placeholder = 'Enter detail value...') {
+    const row = document.createElement('div');
+    row.className = 'spec-row-item';
+
+    const keyInput = document.createElement('input');
+    keyInput.type = 'text';
+    keyInput.name = 'spec_key[]';
+    keyInput.className = 'spec-key-input';
+    keyInput.placeholder = 'Detail Name (e.g. Processor, RAM, In The Box)';
+    keyInput.value = key;
+
+    const valInput = document.createElement('input');
+    valInput.type = 'text';
+    valInput.name = 'spec_value[]';
+    valInput.className = 'spec-val-input';
+    valInput.placeholder = placeholder;
+    valInput.value = value;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'spec-remove-btn';
+    removeBtn.innerHTML = '&times;';
+    removeBtn.title = 'Remove this specification';
+    removeBtn.addEventListener('click', function() {
+      row.remove();
+    });
+
+    row.appendChild(keyInput);
+    row.appendChild(valInput);
+    row.appendChild(removeBtn);
+    container.appendChild(row);
+    return row;
+  }
+
+  function applyPreset(presetKey) {
+    const fields = SPEC_PRESETS[presetKey];
+    if (!fields) return;
+
+    // Highlight active preset button
+    presetBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === presetKey));
+
+    // Remove existing empty rows (rows with empty value) before applying preset
+    const existingRows = Array.from(container.querySelectorAll('.spec-row-item'));
+    const filledKeys = new Set();
+    existingRows.forEach(row => {
+      const k = row.querySelector('.spec-key-input').value.trim();
+      const v = row.querySelector('.spec-val-input').value.trim();
+      if (!v) {
+        row.remove();
+      } else if (k) {
+        filledKeys.add(k.toLowerCase());
+      }
+    });
+
+    // Append preset rows that aren't already filled
+    fields.forEach(f => {
+      if (!filledKeys.has(f.key.toLowerCase())) {
+        createSpecRow(f.key, '', f.placeholder);
+      }
+    });
+  }
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      applyPreset(btn.dataset.preset);
+    });
+  });
+
+  if (addBtn) {
+    addBtn.addEventListener('click', function() {
+      const row = createSpecRow('', '', 'Enter detail value...');
+      row.querySelector('.spec-key-input').focus();
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function() {
+      Array.from(container.querySelectorAll('.spec-row-item')).forEach(row => {
+        const v = row.querySelector('.spec-val-input').value.trim();
+        if (!v) row.remove();
+      });
+    });
+  }
+
+  // Load existing saved specifications (for Edit Product page)
+  let initialSpecs = [];
+  try {
+    const raw = {{ product.specifications_json|default:"[]"|safe }};
+    if (Array.isArray(raw)) initialSpecs = raw;
+  } catch (e) {
+    initialSpecs = [];
+  }
+
+  if (initialSpecs.length > 0) {
+    initialSpecs.forEach(item => {
+      createSpecRow(item.key || '', item.value || '', 'Enter detail value...');
+    });
+  } else {
+    // Provide 3 helpful starter rows ready to use immediately
+    createSpecRow('Color', '', 'e.g. Black, Silver, Pink');
+    createSpecRow('In The Box', '', 'e.g. Main Product, Accessories, User Manual');
+    createSpecRow('Warranty', '', 'e.g. 1 Year Manufacturer Warranty');
+  }
+})();
+</script>

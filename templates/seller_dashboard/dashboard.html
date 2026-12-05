@@ -1,0 +1,237 @@
+{% extends "seller_dashboard/base.html" %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}Dashboard &bull; {{ company.name }} Company Admin{% endblock %}
+
+{% block content %}
+<div class="dash-page-pad">
+  
+  <!-- Header Title -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: #0F172A; margin: 0 0 0.25rem 0;">
+        {{ company.name }} Admin Dashboard
+      </h1>
+      <p style="font-size: 0.875rem; color: #64748B; margin: 0;">
+        Seller ID: <strong style="color: #059669;">{{ company.seller_id }}</strong> &bull; Managing company catalog, inventory stock, and customer shipments.
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 0.65rem;">
+      <a href="{% url 'seller_add_product' %}" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #059669; color: #FFFFFF; padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; text-decoration: none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add New Product</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Messages Alert -->
+  {% if messages %}
+    <div style="margin-bottom: 1.25rem;">
+      {% for message in messages %}
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.875rem;">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- 7 Core Metrics for Company Admin Dashboard -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+    
+    <!-- 1. Total Products -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <span style="font-size: 0.8125rem; font-weight: 600; color: #64748B;">Total Products</span>
+      <div style="font-size: 1.75rem; font-weight: 700; color: #0F172A; margin: 0.35rem 0;">
+        {{ total_products }}
+      </div>
+      <div style="font-size: 0.75rem; color: #059669; font-weight: 600;">
+        {{ active_products }} currently active
+      </div>
+    </div>
+
+    <!-- 2. Active Products -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <span style="font-size: 0.8125rem; font-weight: 600; color: #64748B;">Active Products</span>
+      <div style="font-size: 1.75rem; font-weight: 700; color: #059669; margin: 0.35rem 0;">
+        {{ active_products }}
+      </div>
+      <div style="font-size: 0.75rem; color: #64748B;">
+        Visible on customer website
+      </div>
+    </div>
+
+    <!-- 3. Out of Stock Products -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <span style="font-size: 0.8125rem; font-weight: 600; color: #64748B;">Out of Stock</span>
+      <div style="font-size: 1.75rem; font-weight: 700; color: {% if out_of_stock > 0 %}#DC2626{% else %}#0F172A{% endif %}; margin: 0.35rem 0;">
+        {{ out_of_stock }}
+      </div>
+      <div style="font-size: 0.75rem; color: #64748B;">
+        Requires stock update
+      </div>
+    </div>
+
+    <!-- 4. Total Orders -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <span style="font-size: 0.8125rem; font-weight: 600; color: #64748B;">Total Orders</span>
+      <div style="font-size: 1.75rem; font-weight: 700; color: #0F172A; margin: 0.35rem 0;">
+        {{ total_orders }}
+      </div>
+      <div style="font-size: 0.75rem; color: #2563EB; font-weight: 600;">
+        With {{ company.name }} items
+      </div>
+    </div>
+
+    <!-- 5. Pending Orders -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <span style="font-size: 0.8125rem; font-weight: 600; color: #64748B;">Pending Orders</span>
+      <div style="font-size: 1.75rem; font-weight: 700; color: {% if pending_orders > 0 %}#D97706{% else %}#0F172A{% endif %}; margin: 0.35rem 0;">
+        {{ pending_orders }}
+      </div>
+      <div style="font-size: 0.75rem; color: #D97706; font-weight: 600;">
+        Awaiting shipment
+      </div>
+    </div>
+
+    <!-- 6. Completed Orders -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <span style="font-size: 0.8125rem; font-weight: 600; color: #64748B;">Completed Orders</span>
+      <div style="font-size: 1.75rem; font-weight: 700; color: #059669; margin: 0.35rem 0;">
+        {{ completed_orders }}
+      </div>
+      <div style="font-size: 0.75rem; color: #64748B;">
+        Delivered to customers
+      </div>
+    </div>
+
+    <!-- 7. Total Sales Revenue -->
+    <div class="dash-span-2" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <span style="font-size: 0.8125rem; font-weight: 600; color: #64748B;">Total Company Sales (Revenue)</span>
+      <div style="font-size: 2rem; font-weight: 800; color: #059669; margin: 0.35rem 0;">
+        {{ total_sales|inr }}
+      </div>
+      <div style="font-size: 0.75rem; color: #64748B;">
+        Calculated exclusively for {{ company.name }} fulfilled order items
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 2 Columns: My Company Products & Orders -->
+  <div class="dash-split-12-1">
+    
+    <!-- My Company Products List -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0;">My Products ({{ total_products }})</h2>
+        <a href="{% url 'seller_products' %}" style="font-size: 0.8125rem; color: #059669; font-weight: 600; text-decoration: none;">View All &rarr;</a>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8125rem;">
+          <thead>
+            <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #64748B;">
+              <th style="padding: 0.75rem 1rem;">Product</th>
+              <th style="padding: 0.75rem 1rem;">Price</th>
+              <th style="padding: 0.75rem 1rem;">Stock</th>
+              <th style="padding: 0.75rem 1rem;">Status</th>
+              <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in recent_products %}
+              <tr style="border-bottom: 1px solid #F1F5F9;">
+                <td style="padding: 0.75rem 1rem;">
+                  <div style="display: flex; align-items: center; gap: 0.65rem;">
+                    <img src="{{ p.get_image_url }}" alt="{{ p.name }}" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px; border: 1px solid #E2E8F0;">
+                    <div>
+                      <div style="font-weight: 600; color: #0F172A;">{{ p.name }}</div>
+                      <div style="font-size: 0.75rem; color: #64748B;">{{ p.category.name }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="padding: 0.75rem 1rem; font-weight: 600; color: #0F172A;">
+                  {{ p.effective_price|inr }}
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  {% if p.stock_quantity > 0 %}
+                    <span style="color: #059669; font-weight: 600;">{{ p.stock_quantity }}</span>
+                  {% else %}
+                    <span style="color: #DC2626; font-weight: 700;">0 (Out)</span>
+                  {% endif %}
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <span style="font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; {% if p.status == 'Active' %}background: #ECFDF5; color: #047857;{% else %}background: #F1F5F9; color: #64748B;{% endif %}">
+                    {{ p.status }}
+                  </span>
+                </td>
+                <td style="padding: 0.75rem 1rem; text-align: right;">
+                  <a href="{% url 'seller_edit_product' p.id %}" style="color: #059669; font-weight: 600; text-decoration: underline;">Edit</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" style="padding: 2rem; text-align: center; color: #64748B;">
+                  No products in your company catalog yet.<br>
+                  <a href="{% url 'seller_add_product' %}" style="color: #059669; font-weight: 600; margin-top: 0.5rem; display: inline-block;">+ Add First Product</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Orders for this Company -->
+    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="font-size: 1rem; font-weight: 700; color: #0F172A; margin: 0;">Recent Orders</h2>
+        <a href="{% url 'seller_orders' %}" style="font-size: 0.8125rem; color: #059669; font-weight: 600; text-decoration: none;">View All &rarr;</a>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8125rem;">
+          <thead>
+            <tr style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #64748B;">
+              <th style="padding: 0.75rem 1rem;">Order #</th>
+              <th style="padding: 0.75rem 1rem;">Customer</th>
+              <th style="padding: 0.75rem 1rem;">Status</th>
+              <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in recent_orders %}
+              <tr style="border-bottom: 1px solid #F1F5F9;">
+                <td style="padding: 0.75rem 1rem;">
+                  <span style="font-weight: 600; color: #059669;">#{{ o.order_id }}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <div style="color: #0F172A; font-weight: 500;">{{ o.customer_name }}</div>
+                  <div style="font-size: 0.75rem; color: #94A3B8;">{{ o.created_at|date:"d M Y" }}</div>
+                </td>
+                <td style="padding: 0.75rem 1rem;">
+                  <span style="font-size: 0.75rem; font-weight: 600; color: #334155; background: #F1F5F9; padding: 2px 7px; border-radius: 4px;">{{ o.order_status }}</span>
+                </td>
+                <td style="padding: 0.75rem 1rem; text-align: right;">
+                  <a href="{% url 'seller_order_detail' o.order_id %}" style="color: #059669; font-weight: 600; text-decoration: underline;">View</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" style="padding: 2rem; text-align: center; color: #64748B;">No orders received yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

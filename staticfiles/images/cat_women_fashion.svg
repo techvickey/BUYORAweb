@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgWomen" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#F7EBEB" />
+      <stop offset="100%" stop-color="#EAD7D8" />
+    </radialGradient>
+    <linearGradient id="dressGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B57A88" />
+      <stop offset="40%" stop-color="#9D5C6C" />
+      <stop offset="80%" stop-color="#824453" />
+      <stop offset="100%" stop-color="#693240" />
+    </linearGradient>
+    <linearGradient id="goldBelt" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9A45C" />
+      <stop offset="50%" stop-color="#FCE58A" />
+      <stop offset="100%" stop-color="#AA7818" />
+    </linearGradient>
+    <filter id="dropShW" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#421A23" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" rx="16" fill="url(#bgWomen)" />
+  <ellipse cx="110" cy="215" rx="75" ry="10" fill="#000000" opacity="0.12" />
+  <!-- Elegant Mauve Luxury Pleated Dress -->
+  <g transform="translate(35, 20)" filter="url(#dropShW)">
+    <!-- Neckline / V-neck -->
+    <path d="M 55 25 L 75 60 L 95 25 Q 110 32, 115 50 L 95 88 L 55 88 L 35 50 Q 40 32, 55 25 Z" fill="url(#dressGrad)" />
+    <path d="M 65 30 L 75 52 L 85 30" stroke="#EAD7D8" stroke-width="1.5" fill="none" opacity="0.6" />
+    <!-- Lantern Sleeves -->
+    <path d="M 35 50 Q 15 95, 28 135 L 42 135 Q 48 95, 55 85 Z" fill="#9D5C6C" />
+    <path d="M 115 50 Q 135 95, 122 135 L 108 135 Q 102 95, 95 85 Z" fill="#824453" />
+    <!-- Gold Accent Belt -->
+    <rect x="52" y="88" width="46" height="8" rx="2" fill="url(#goldBelt)" />
+    <circle cx="75" cy="92" r="6" fill="#C9A45C" stroke="#FFFFFF" stroke-width="1" />
+    <!-- Flared Pleated Skirt -->
+    <path d="M 52 96 Q 15 150, 10 185 L 140 185 Q 135 150, 98 96 Z" fill="url(#dressGrad)" />
+    <!-- Pleat Highlights -->
+    <path d="M 60 98 Q 45 145, 38 185" stroke="#824453" stroke-width="1.8" fill="none" opacity="0.6" />
+    <path d="M 75 98 Q 75 145, 75 185" stroke="#B57A88" stroke-width="2" fill="none" opacity="0.7" />
+    <path d="M 90 98 Q 105 145, 112 185" stroke="#693240" stroke-width="1.8" fill="none" opacity="0.6" />
+  </g>
+</svg>

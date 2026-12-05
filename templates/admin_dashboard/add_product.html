@@ -1,0 +1,411 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Add New Product | BUYORA Admin{% endblock %}
+
+{% block content %}
+
+<style>
+  .img-upload-dropzone {
+    border: 2px dashed var(--admin-border);
+    border-radius: 10px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .img-upload-dropzone:hover,
+  .img-upload-dropzone.dragover {
+    border-color: var(--admin-primary);
+    background: #f1f5f9;
+  }
+  .img-upload-dropzone input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .img-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .img-preview-card {
+    position: relative;
+    border-radius: 8px;
+    border: 1px solid var(--admin-border);
+    overflow: hidden;
+    background: #fff;
+    aspect-ratio: 1;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .img-preview-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .img-preview-primary-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: var(--admin-primary);
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .img-preview-remove-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.75);
+    color: #fff;
+    border: none;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .img-preview-remove-btn:hover {
+    background: var(--admin-danger);
+  }
+  .img-count-indicator {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--admin-text-muted);
+  }
+  .variant-help-text {
+    font-size: 0.75rem;
+    color: var(--admin-text-muted);
+    margin-top: 0.25rem;
+  }
+</style>
+
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-title">Add New Product</h1>
+    <p class="admin-page-subtitle">Publish a new luxury apparel, horology or lifestyle item to the store catalog.</p>
+  </div>
+  <a href="{% url 'admin_products' %}" class="btn-admin-outline">
+    &larr; Back to Products
+  </a>
+</div>
+
+<div class="admin-card" style="max-width: 960px;">
+  <div class="admin-card-header">
+    <h2 class="admin-card-title">Product Details & Inventory</h2>
+  </div>
+  <div class="admin-card-body">
+    <form action="{% url 'admin_add_product' %}" method="POST" enctype="multipart/form-data" id="addProductForm">
+      {% csrf_token %}
+
+      <!-- Basic Information -->
+      <div class="admin-form-group">
+        <label class="admin-form-label">Product Title *</label>
+        <input type="text" name="name" class="admin-form-control" placeholder="e.g. Royal Oxford Pure Cotton Shirt" required id="productName">
+      </div>
+
+      <div class="admin-form-row">
+        <div class="admin-form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <label class="admin-form-label" style="margin-bottom: 0;">Category *</label>
+            <button type="button" id="btnToggleNewCat" style="background: none; border: none; color: #FF6B00; font-size: 0.8125rem; font-weight: 600; cursor: pointer; padding: 0;">
+              + Add New Category
+            </button>
+          </div>
+          <select name="category_id" class="admin-form-control" id="productCategory">
+            <option value="">Select Category (or defaults to Fashion)</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          <div id="newCatBox" style="display: none; margin-top: 0.5rem; gap: 0.5rem;">
+            <input type="text" id="newCatInput" class="admin-form-control" placeholder="Type new category name..." style="font-size: 0.8125rem; border-color: #FF6B00;">
+            <button type="button" id="btnSaveNewCat" style="background: #FF6B00; color: #FFFFFF; border: none; padding: 0.45rem 1rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; white-space: nowrap;">Save</button>
+          </div>
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Brand</label>
+          <input type="text" name="brand" class="admin-form-control" placeholder="e.g. BUYORA Luxury" value="BUYORA Luxury">
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <div class="admin-form-group">
+          <label class="admin-form-label">SKU / Product Code</label>
+          <input type="text" name="sku" class="admin-form-control" placeholder="Leave blank to auto-generate (e.g. BY-APP-9A2B)">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Price (INR ₹) *</label>
+          <input type="text" inputmode="decimal" name="price" id="productPrice" class="admin-form-control" placeholder="e.g. 3499.00" required>
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <div class="admin-form-group">
+          <label class="admin-form-label">Material</label>
+          <input type="text" name="material" class="admin-form-control" placeholder="e.g. 100% Egyptian Cotton, Pure Silk">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Initial Stock Quantity</label>
+          <input type="number" name="stock_quantity" class="admin-form-control" placeholder="e.g. 25" value="20">
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <div class="admin-form-group">
+          <label class="admin-form-label">Catalog Status</label>
+          <select name="status" class="admin-form-control">
+            <option value="Active" selected>Active (Available for purchase)</option>
+            <option value="Inactive">Inactive (Hidden from catalog)</option>
+          </select>
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label">Tags</label>
+          <input type="text" name="tags" class="admin-form-control" placeholder="e.g. Summer, Luxury, Formal, Exclusive">
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           VARIANTS (Size & Color ONLY - Material is kept as normal field above)
+           ====================================================================== -->
+      <div class="admin-form-group" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--admin-border-light);">
+        <label class="admin-form-label" style="margin-bottom: 0.15rem;">Product Variants (Size & Color)</label>
+        <p class="variant-help-text">Separate options with commas. Variants are generated for Size and Color combinations.</p>
+        
+        <div class="admin-form-row" style="margin-top: 0.75rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" style="font-size: 0.8125rem;">Available Sizes</label>
+            <input type="text" name="sizes" class="admin-form-control" placeholder="e.g. S, M, L, XL, XXL">
+            <span class="variant-help-text">Enter sizes separated by commas</span>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" style="font-size: 0.8125rem;">Available Colors</label>
+            <input type="text" name="colors" class="admin-form-control" placeholder="e.g. Midnight Navy, Pure White, Charcoal">
+            <span class="variant-help-text">Enter color names separated by commas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Colour Variants (Individual Colour Images, SKU, Stock & Price) -->
+      {% include "partials/colour_variants_editor.html" %}
+
+      <!-- Descriptions -->
+      <div class="admin-form-group" style="margin-top: 1rem;">
+        <label class="admin-form-label">Full Description</label>
+        <textarea name="description" rows="5" class="admin-form-control" placeholder="Comprehensive product specifications, artisanal details, craftsmanship, styling advice and dimensions..."></textarea>
+      </div>
+
+      <!-- Product-Specific Details & Technical Specifications -->
+      {% include "partials/product_specs_editor.html" %}
+
+      <!-- SEO Metadata Section -->
+      <div class="admin-form-group" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--admin-border-light);">
+        <label class="admin-form-label" style="margin-bottom: 0.15rem;">Search Engine Optimization (SEO)</label>
+        <p class="variant-help-text">Optional meta tags for search visibility and social share cards.</p>
+        
+        <div class="admin-form-group" style="margin-top: 0.75rem;">
+          <label class="admin-form-label" style="font-size: 0.8125rem;">Meta Title</label>
+          <input type="text" name="meta_title" class="admin-form-control" placeholder="SEO Page Title (leave empty to use product name)">
+        </div>
+        <div class="admin-form-group">
+          <label class="admin-form-label" style="font-size: 0.8125rem;">Meta Description</label>
+          <textarea name="meta_description" rows="2" class="admin-form-control" placeholder="Brief summary for Google search result snippets..."></textarea>
+        </div>
+      </div>
+
+      <!-- Flags -->
+      <div style="display: flex; gap: 2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--admin-border-light);">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.875rem; font-weight: 600;">
+          <input type="checkbox" name="is_featured" value="true">
+          <span>Feature on Homepage Luxury Showcase</span>
+        </label>
+      </div>
+
+      <!-- Submit & Actions -->
+      <div style="margin-top: 2rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <button type="submit" class="btn-admin-primary" id="btnPublishProduct">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Create & Publish Product</span>
+        </button>
+        <a href="{% url 'admin_products' %}" class="btn-admin-outline">Cancel</a>
+        <div id="submitMsgAlert" style="display: none; font-size: 0.875rem; color: #DC2626; font-weight: 600;"></div>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+// Quick Add Category Handler
+(function() {
+  const btnToggleNewCat = document.getElementById('btnToggleNewCat');
+  const newCatBox = document.getElementById('newCatBox');
+  const newCatInput = document.getElementById('newCatInput');
+  const btnSaveNewCat = document.getElementById('btnSaveNewCat');
+  const productCategory = document.getElementById('productCategory');
+
+  if (btnToggleNewCat && newCatBox) {
+    btnToggleNewCat.addEventListener('click', function() {
+      const isHidden = (newCatBox.style.display === 'none' || !newCatBox.style.display);
+      newCatBox.style.display = isHidden ? 'flex' : 'none';
+      if (isHidden && newCatInput) {
+        newCatInput.focus();
+      }
+    });
+  }
+
+  if (btnSaveNewCat && newCatInput) {
+    btnSaveNewCat.addEventListener('click', function() {
+      const catName = newCatInput.value.trim();
+      if (!catName) {
+        newCatInput.focus();
+        return;
+      }
+      btnSaveNewCat.textContent = 'Saving...';
+      btnSaveNewCat.disabled = true;
+
+      const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+      const csrfToken = csrfInput ? csrfInput.value : '';
+
+      fetch('/api/categories/create/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({ name: catName })
+      })
+      .then(res => res.json())
+      .then(data => {
+        btnSaveNewCat.textContent = 'Save';
+        btnSaveNewCat.disabled = false;
+        if (data.status === 'success' && data.category) {
+          // Check if already in select
+          let exists = false;
+          for (let i = 0; i < productCategory.options.length; i++) {
+            if (productCategory.options[i].value == data.category.id) {
+              productCategory.selectedIndex = i;
+              exists = true;
+              break;
+            }
+          }
+          if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = data.category.id;
+            opt.textContent = data.category.name;
+            opt.selected = true;
+            productCategory.appendChild(opt);
+          }
+          newCatInput.value = '';
+          newCatBox.style.display = 'none';
+        } else {
+          alert(data.message || 'Error creating category');
+        }
+      })
+      .catch(err => {
+        btnSaveNewCat.textContent = 'Save';
+        btnSaveNewCat.disabled = false;
+        alert('Network error adding category. Please try again.');
+      });
+    });
+  }
+})();
+
+// Form submission handler to prevent silent HTML5 blocks and provide visual feedback
+(function() {
+  const form = document.getElementById('addProductForm');
+  const btn = document.getElementById('btnPublishProduct');
+  const alertBox = document.getElementById('submitMsgAlert');
+
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      const nameInput = document.getElementById('productName');
+      const priceInput = document.getElementById('productPrice');
+      const catSelect = document.getElementById('productCategory');
+      const newCatInput = document.getElementById('newCatInput');
+
+      // 1. If user typed in new category input but did not hit save
+      if ((!catSelect.value || catSelect.value === '') && newCatInput && newCatInput.value.trim()) {
+        let hidden = document.getElementById('hiddenNewCat');
+        if (!hidden) {
+          hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.id = 'hiddenNewCat';
+          hidden.name = 'new_category_name';
+          form.appendChild(hidden);
+        }
+        hidden.value = newCatInput.value.trim();
+      }
+
+      // 2. If still no category selected, auto-select first available category
+      if ((!catSelect.value || catSelect.value === '') && catSelect.options.length > 1) {
+        catSelect.selectedIndex = 1;
+      }
+
+      // 3. Verify Product Title
+      if (!nameInput || !nameInput.value.trim()) {
+        e.preventDefault();
+        if (alertBox) {
+          alertBox.textContent = 'Please enter a Product Title at the top.';
+          alertBox.style.display = 'block';
+        }
+        nameInput.focus();
+        nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return false;
+      }
+
+      // 4. Verify Price
+      if (!priceInput || !priceInput.value.trim()) {
+        e.preventDefault();
+        if (alertBox) {
+          alertBox.textContent = 'Please enter a Price (₹) for the product.';
+          alertBox.style.display = 'block';
+        }
+        priceInput.focus();
+        priceInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return false;
+      }
+
+      // 5. Visual indicator
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0.85';
+        btn.innerHTML = `
+          <svg style="animation: spin 1s linear infinite; margin-right: 0.35rem;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" style="opacity: 0.25;"></circle>
+            <path fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" style="opacity: 0.85;"></path>
+          </svg>
+          <span>Publishing Product...</span>
+        `;
+      }
+    });
+  }
+})();
+</script>
+
+{% endblock %}
