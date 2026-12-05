@@ -194,8 +194,8 @@ else:
 
 # Google OAuth Configuration
 ENABLE_GOOGLE_LOGIN = os.environ.get('ENABLE_GOOGLE_LOGIN', 'True').lower() in ('true', '1', 'yes')
-GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
-GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', 'cse2023.vickeyp@gmail.com')
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', 'wbarnefssbhzbvkw')
 
 # Admin Role Configuration
 NEXORA_ADMIN_EMAIL = os.environ.get('NEXORA_ADMIN_EMAIL', 'nexora46@gmail.com')
